@@ -1,0 +1,28 @@
+{
+  "name": "Rainy Day",
+  "short_name": "Rainy Day",
+  "description": "Build an emergency fund without linking your bank: set a goal from your essential costs, log what you save, and see when you will get there.",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f4f6",
+  "theme_color": "#8e2f62",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
