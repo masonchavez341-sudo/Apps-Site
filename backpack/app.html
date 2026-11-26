@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e9c">
+<title>Backpack</title>
+<style>
+:root {
+  --bg: #f5f6f9; --card: #ffffff; --ink: #161a22; --muted: #5d6474; --line: #dfe2ea;
+  --accent: #1f4e9c; --accent-ink: #ffffff; --soft: #e6edf9; --todo: #c25e00; --ok: #2e7d32; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #10131a; --card: #191d26; --ink: #eef1f7; --muted: #9aa2b4; --line: #2b3140; --accent: #8fb3f5; --accent-ink: #0c1424; --soft: #1d2740; --todo: #f2a35a; --ok: #7bc67f; }
+}
+:root[data-theme="dark"] { --bg: #10131a; --card: #191d26; --ink: #eef1f7; --muted: #9aa2b4; --line: #2b3140; --accent: #8fb3f5; --accent-ink: #0c1424; --soft: #1d2740; --todo: #f2a35a; --ok: #7bc67f; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 120px; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+textarea { min-height: 170px; resize: vertical; }
+.field { margin-bottom: 10px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.small { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+.list > li:first-child { border-top: 0; }
+.day { font-weight: 650; font-size: 14px; color: var(--muted); padding: 14px 0 2px !important; border-top: 0 !important; }
+.when { width: 64px; flex: none; font-variant-numeric: tabular-nums; font-weight: 650; font-size: 14px; }
+.grow { flex: 1; }
+.tag { display: inline-block; font-size: 12px; font-weight: 650; border-radius: 99px; padding: 1px 8px; color: #fff; }
+.kind { display: inline-block; font-size: 12px; border-radius: 99px; padding: 1px 8px; border: 1px solid var(--todo); color: var(--todo); }
+.check { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 2px solid var(--line); background: transparent; padding: 0; display: grid; place-items: center; color: #fff; }
+.check.on { background: var(--ok); border-color: var(--ok); }
+.check svg { width: 20px; height: 20px; }
+.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.done .grow { opacity: .5; text-decoration: line-through; }
+.review { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.review.off { opacity: .45; }
+.review .top { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.review .top input[type=checkbox] { width: 24px; height: 24px; min-height: 0; flex: none; }
+.review .src { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.review .row > * { flex: 1 1 90px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.seg button { min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Backpack">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Upcoming</h1><button class="ghost small" id="export-all">Add all to Calendar</button></header>
+<main>
+  <section id="view-upcoming">
+    <div class="seg" id="kid-filter"></div>
+    <div class="card"><ul class="list" id="upcoming"></ul></div>
+  </section>
+
+  <section id="view-add" hidden>
+    <div class="card" id="paste-card">
+      <h2>Paste a school email or flyer</h2>
+      <div class="field"><textarea id="paste" placeholder="Paste the email text here. Backpack finds the dates, times and things to bring."></textarea></div>
+      <div class="row">
+        <div class="field"><label for="paste-kid">For</label><select id="paste-kid"></select></div>
+      </div>
+      <div class="row"><button class="primary" id="find">Find dates</button></div>
+      <button class="ghost small" id="sample" style="margin-top:10px">Try a sample email</button>
+    </div>
+    <div class="card" id="review-card" hidden>
+      <h2>Check what was found</h2>
+      <p class="meta" style="margin-top:0">Untick anything wrong, fix dates or times, then save.</p>
+      <div id="review"></div>
+      <div class="row"><button class="primary" id="save-found">Save</button><button class="ghost" id="cancel-found" style="flex:0 0 auto">Cancel</button></div>
+    </div>
+    <form class="card" id="manual" autocomplete="off">
+      <h2>Or add one by hand</h2>
+      <div class="field"><input id="m-title" placeholder="e.g. Soccer practice"></div>
+      <div class="row">
+        <div class="field"><label for="m-date">Day</label><input id="m-date" type="date"></div>
+        <div class="field"><label for="m-time">Time</label><input id="m-time" type="time"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="m-kind">Type</label><select id="m-kind"><option value="event">Event</option><option value="todo">To do</option></select></div>
+        <div class="field"><label for="m-kid">For</label><select id="m-kid"></select></div>
+      </div>
+      <button class="ghost" type="submit" style="width:100%">Add</button>
+    </form>
+  </section>
+
+  <section id="view-kids" hidden>
+    <div class="card">
+      <h2>Kids</h2>
+      <ul class="list" id="kids"></ul>
+      <div class="row" style="margin-top:8px"><input id="kid-name" placeholder="Name"><button class="ghost" id="kid-add" style="flex:0 0 auto">Add</button></div>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="meta" style="margin-top:0">Everything stays on this phone. Pasted emails are read on the phone and never uploaded.</p>
+      <button class="ghost" id="clear-past" style="width:100%;margin-bottom:10px">Remove past items</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="upcoming" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Upcoming</button>
+  <button role="tab" data-view="add" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+  <button role="tab" data-view="kids" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Kids</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Backpack core: find dates, times and to-dos in school emails and flyers; make .ics files. No DOM. */
+(function (root) {
+  'use strict';
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const MON_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+  const DAY_RE = '(sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?\\.?';
+  const TODO_WORDS = /\b(bring|wear|return|due|sign(?:ed)?|pay(?:ment)?|permission slip|deadline|rsvp|register|sign[- ]?up|turn in|submit|send in|pack|don'?t forget|reminder)\b/i;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function monthIndex(s) { const k = s.toLowerCase().slice(0, 3); return MONTHS.findIndex((m) => m.startsWith(k)); }
+  function dayIndex(s) { const k = s.toLowerCase().slice(0, 3); return DAYS.findIndex((d) => d.startsWith(k)); }
+
+  // Year-less dates resolve to the next occurrence, allowing up to 14 days in the past (emails arrive late).
+  function resolveDate(ref, m, d, y) {
+    if (y != null) { if (y < 100) y += 2000; return new Date(y, m, d); }
+    let cand = new Date(ref.getFullYear(), m, d);
+    if (cand < new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 14)) cand = new Date(ref.getFullYear() + 1, m, d);
+    return cand;
+  }
+  function validDate(dt, m, d) { return dt.getMonth() === m && dt.getDate() === d; }
+
+  function findDates(text, ref) {
+    const out = [];
+    const push = (index, length, dt) => out.push({ index, length, date: ymd(dt) });
+    let re = new RegExp('(?:' + DAY_RE + ',?\\s+)?' + MON_RE + '\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b', 'gi');
+    let m;
+    while ((m = re.exec(text))) {
+      const mi = monthIndex(m[2]), d = +m[3], dt = resolveDate(ref, mi, d, m[4] ? +m[4] : null);
+      if (validDate(dt, mi, d)) push(m.index, m[0].length, dt);
+    }
+    re = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g;
+    while ((m = re.exec(text))) {
+      const mi = +m[1] - 1, d = +m[2]; if (mi < 0 || mi > 11) continue;
+      const dt = resolveDate(ref, mi, d, m[3] ? +m[3] : null);
+      if (validDate(dt, mi, d) && !out.some((o) => m.index >= o.index && m.index < o.index + o.length)) push(m.index, m[0].length, dt);
+    }
+    re = new RegExp('\\b(today|tomorrow|(?:this|next)\\s+' + DAY_RE + '|(?:on\\s+)?' + DAY_RE + ')(?![\\w,]*\\s+' + MON_RE + ')', 'gi');
+    while ((m = re.exec(text))) {
+      if (out.some((o) => m.index >= o.index && m.index < o.index + o.length)) continue;
+      const w = m[0].toLowerCase().replace(/^on\s+/, '');
+      const base = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+      if (w === 'today') { push(m.index, m[0].length, base); continue; }
+      if (w === 'tomorrow') { base.setDate(base.getDate() + 1); push(m.index, m[0].length, base); continue; }
+      const di = dayIndex(w.replace(/^(this|next)\s+/, ''));
+      if (di < 0) continue;
+      let delta = (di - base.getDay() + 7) % 7;
+      if (/^next\s/.test(w)) delta += delta === 0 ? 7 : 7;
+      base.setDate(base.getDate() + delta);
+      push(m.index, m[0].length, base);
+    }
+    return out.sort((a, b) => a.index - b.index);
+  }
+
+  function to24(h, min, ap) {
+    h = +h; min = min ? +min : 0;
+    if (ap) { ap = ap.toLowerCase()[0]; if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0; }
+    return h < 24 && min < 60 ? pad(h) + ':' + pad(min) : null;
+  }
+  // Returns { start, end } in HH:MM, or null. Bare numbers without am/pm or a colon are ignored.
+  function findTime(text) {
+    if (/\bnoon\b/i.test(text)) return { start: '12:00', end: null };
+    const range = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|–|to|until)\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i.exec(text);
+    if (range && (range[2] || range[3] || range[6])) {
+      const ap2 = range[6], ap1 = range[3] || ap2;
+      let s = to24(range[1], range[2], ap1); const e = to24(range[4], range[5], ap2);
+      if (s && e && s > e && !range[3]) s = to24(range[1], range[2], ap2 && ap2[0].toLowerCase() === 'p' ? 'am' : 'pm');
+      if (s && e) return { start: s, end: e };
+    }
+    const one = /\b(\d{1,2}):(\d{2})\s*(a\.?m\.?|p\.?m\.?)?|\b(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)/i.exec(text);
+    if (!one) return null;
+    const t = one[1] ? to24(one[1], one[2], one[3]) : to24(one[4], null, one[5]);
+    return t ? { start: t, end: null } : null;
+  }
+
+  function cleanTitle(s) {
+    let t = s.replace(/\s+/g, ' ').replace(/^[\s\-•*–·>]+/, '').trim();
+    t = t.replace(/^(reminder|note|please note|fyi|important)[:!\s-]+/i, '');
+    if (t.length > 90) t = t.slice(0, 87).replace(/\s+\S*$/, '') + '…';
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  // Split into sentences/lines, then make one item per sentence that has a date (or a to-do word).
+  function extract(text, ref) {
+    ref = ref || new Date();
+    const parts = String(text).replace(/\r/g, '').split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).map((s) => s.trim()).filter((s) => s.length > 3);
+    const items = []; let lastDate = null;
+    parts.forEach((p) => {
+      const dates = findDates(p, ref);
+      const time = findTime(p);
+      const todo = TODO_WORDS.test(p);
+      if (dates.length) lastDate = dates[0].date;
+      if (!dates.length && !todo) return;
+      const date = dates.length ? dates[0].date : null;
+      items.push({
+        kind: todo && !(time && !/\b(due|deadline|by)\b/i.test(p)) ? 'todo' : 'event',
+        title: cleanTitle(p),
+        date: date || (todo ? lastDate : null),
+        start: time ? time.start : null,
+        end: time ? time.end : null,
+        source: p,
+      });
+    });
+    return items;
+  }
+
+  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function fold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = ' ' + line.slice(74); } out.push(line); return out.join('\r\n'); }
+  function stamp(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
+  function addMinutes(date, hhmm, mins) {
+    const [y, mo, d] = date.split('-').map(Number), [h, mi] = hhmm.split(':').map(Number);
+    const dt = new Date(y, mo - 1, d, h, mi + mins);
+    return ymd(dt).replace(/-/g, '') + 'T' + pad(dt.getHours()) + pad(dt.getMinutes()) + '00';
+  }
+  // Floating local times (no time zone): the event shows at the written clock time on the phone that imports it.
+  function toIcs(items, now) {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Backpack//School to Calendar//EN', 'CALSCALE:GREGORIAN'];
+    items.filter((i) => i.date).forEach((it) => {
+      lines.push('BEGIN:VEVENT', 'UID:' + (it.id || Math.random().toString(36).slice(2)) + '@backpack', 'DTSTAMP:' + stamp(now || new Date()));
+      const d = it.date.replace(/-/g, '');
+      if (it.start) {
+        lines.push('DTSTART:' + d + 'T' + it.start.replace(':', '') + '00');
+        lines.push('DTEND:' + (it.end ? d + 'T' + it.end.replace(':', '') + '00' : addMinutes(it.date, it.start, 60)));
+      } else {
+        const [y, m, dd] = it.date.split('-').map(Number);
+        lines.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + ymd(new Date(y, m - 1, dd + 1)).replace(/-/g, ''));
+      }
+      lines.push(fold('SUMMARY:' + icsEscape((it.kind === 'todo' ? 'To do: ' : '') + (it.who ? it.who + ': ' : '') + it.title)));
+      if (it.source && it.source !== it.title) lines.push(fold('DESCRIPTION:' + icsEscape(it.source)));
+      if (it.kind === 'todo' || it.alert) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-PT' + (it.start ? '60M' : '15H'), 'END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  const api = { findDates, findTime, extract, toIcs, ymd };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BackpackCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Backpack UI. Depends on window.BackpackCore. */
+(function () {
+  'use strict';
+  const C = window.BackpackCore;
+  const KEY = 'backpack.v1';
+  const COLORS = ['#1f4e9c', '#b0306a', '#2e7d32', '#a05a00', '#6a3fb5', '#00788a'];
+  const $ = (id) => document.getElementById(id);
+  let data = { items: [], kids: [] };
+  try { const s = localStorage.getItem(KEY); if (s) data = Object.assign(data, JSON.parse(s)); } catch (e) { /* memory only */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('Could not save on this device.'); } render(); }
+
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const today = () => C.ymd(new Date());
+  function dayLabel(s) {
+    if (!s) return 'No date';
+    const [y, m, d] = s.split('-').map(Number), dt = new Date(y, m - 1, d);
+    const diff = Math.round((dt - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000);
+    const base = dt.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    return diff === 0 ? 'Today · ' + base : diff === 1 ? 'Tomorrow · ' + base : base;
+  }
+  function fmtTime(t) { if (!t) return ''; const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  function kid(id) { return data.kids.find((k) => k.id === id); }
+  function kidTag(id) { const k = kid(id); return k ? '<span class="tag" style="background:' + k.color + '">' + esc(k.name) + '</span> ' : ''; }
+  function kidOptions(sel) { const v = sel.value; sel.innerHTML = '<option value="">Whole family</option>' + data.kids.map((k) => '<option value="' + k.id + '">' + esc(k.name) + '</option>').join(''); sel.value = v; }
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+  // ---------- navigation ----------
+  const TITLES = { upcoming: 'Upcoming', add: 'Add', kids: 'Kids' };
+  let current = 'upcoming';
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('title').textContent = TITLES[v]; $('export-all').hidden = v !== 'upcoming'; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- calendar export ----------
+  async function exportIcs(items, name) {
+    if (!items.length) { toast('Nothing with a date to add.'); return; }
+    const file = new File([C.toIcs(items)], name, { type: 'text/calendar' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  let filter = '';
+  function visible() { return data.items.filter((i) => (!i.date || i.date >= today()) && (!filter || i.kid === filter || !i.kid)); }
+  $('export-all').addEventListener('click', () => exportIcs(visible().filter((i) => i.date && !i.done), 'backpack.ics'));
+
+  // ---------- upcoming ----------
+  function renderUpcoming() {
+    const f = $('kid-filter');
+    f.innerHTML = data.kids.length ? '<button data-k="" aria-pressed="' + (!filter) + '">Everyone</button>' + data.kids.map((k) => '<button data-k="' + k.id + '" aria-pressed="' + (filter === k.id) + '">' + esc(k.name) + '</button>').join('') : '';
+    const items = visible().sort((a, b) => ((a.date || '9999') + (a.start || '99')).localeCompare((b.date || '9999') + (b.start || '99')));
+    let last = null, html = '';
+    items.forEach((i) => {
+      if (i.date !== last) { html += '<li class="day">' + esc(dayLabel(i.date)) + '</li>'; last = i.date; }
+      html += '<li class="' + (i.done ? 'done' : '') + '"><span class="when">' + (i.start ? fmtTime(i.start) : i.kind === 'todo' ? '' : 'All day') + '</span><span class="grow">' + kidTag(i.kid) + (i.kind === 'todo' ? '<span class="kind">To do</span> ' : '') + esc(i.title) + '</span>' +
+        (i.kind === 'todo' ? '<button class="check' + (i.done ? ' on' : '') + '" data-id="' + i.id + '" aria-label="Done">' + (i.done ? CHECK : '') + '</button>' : '<button class="del cal" data-id="' + i.id + '" aria-label="Add to Calendar" title="Add to Calendar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button>') +
+        '<button class="del rm" data-id="' + i.id + '" aria-label="Delete">✕</button></li>';
+    });
+    $('upcoming').innerHTML = html || '<li class="empty">Nothing coming up. Tap Add and paste a school email.</li>';
+  }
+  $('kid-filter').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.k; render(); });
+  $('upcoming').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const it = data.items.find((x) => x.id === b.dataset.id); if (!it) return;
+    if (b.classList.contains('check')) { it.done = !it.done; save(); }
+    else if (b.classList.contains('cal')) exportIcs([it], 'event.ics');
+    else if (b.classList.contains('rm')) { data.items = data.items.filter((x) => x !== it); toast('Deleted'); save(); }
+  });
+
+  // ---------- add: paste and review ----------
+  let found = [];
+  $('find').addEventListener('click', () => {
+    const text = $('paste').value.trim(); if (!text) { $('paste').focus(); return; }
+    found = C.extract(text).map((i) => Object.assign(i, { id: uid(), kid: $('paste-kid').value, keep: true }));
+    if (!found.length) { toast('No dates or to-dos found. Add it by hand below.'); return; }
+    renderReview(); $('review-card').hidden = false; $('review-card').scrollIntoView({ behavior: 'smooth' });
+  });
+  function renderReview() {
+    $('review').innerHTML = found.map((f, n) => '<div class="review' + (f.keep ? '' : ' off') + '" data-n="' + n + '">' +
+      '<div class="top"><input type="checkbox" data-f="keep"' + (f.keep ? ' checked' : '') + ' aria-label="Keep"><input data-f="title" value="' + esc(f.title) + '"></div>' +
+      '<div class="row"><input type="date" data-f="date" value="' + esc(f.date || '') + '" aria-label="Day"><input type="time" data-f="start" value="' + esc(f.start || '') + '" aria-label="Time">' +
+      '<select data-f="kind" aria-label="Type"><option value="event"' + (f.kind === 'event' ? ' selected' : '') + '>Event</option><option value="todo"' + (f.kind === 'todo' ? ' selected' : '') + '>To do</option></select></div>' +
+      '<div class="src">From: “' + esc(f.source.length > 140 ? f.source.slice(0, 137) + '…' : f.source) + '”</div></div>').join('');
+  }
+  $('review').addEventListener('input', (e) => {
+    const box = e.target.closest('.review'); if (!box) return;
+    const f = found[+box.dataset.n], k = e.target.dataset.f;
+    f[k] = k === 'keep' ? e.target.checked : e.target.value || null;
+    if (k === 'start') f.end = null;
+    box.classList.toggle('off', !f.keep);
+  });
+  $('save-found').addEventListener('click', () => {
+    const keep = found.filter((f) => f.keep && f.title);
+    keep.forEach((f) => { delete f.keep; data.items.push(f); });
+    found = []; $('review-card').hidden = true; $('paste').value = '';
+    toast('Saved ' + keep.length + (keep.length === 1 ? ' item' : ' items')); save(); show('upcoming');
+  });
+  $('cancel-found').addEventListener('click', () => { found = []; $('review-card').hidden = true; });
+  $('sample').addEventListener('click', () => {
+    const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); };
+    $('paste').value = 'Dear Room 12 families,\n\nOur winter concert is ' + d(9) + ' at 6:30 pm in the gym. Students should wear black and white.\n\nPermission slips for the aquarium trip are due ' + d(4) + '. The trip is on ' + d(12) + ' from 9-2 pm. Please pack a lunch.\n\nPicture retakes are ' + d(2) + '.\n\nThank you!\nMs. Rivera (sample email)';
+    toast('Sample email pasted. Tap Find dates.');
+  });
+  $('manual').addEventListener('submit', (e) => {
+    e.preventDefault(); const title = $('m-title').value.trim(); if (!title) { $('m-title').focus(); return; }
+    data.items.push({ id: uid(), title, date: $('m-date').value || today(), start: $('m-time').value || null, end: null, kind: $('m-kind').value, kid: $('m-kid').value, source: title });
+    $('m-title').value = ''; $('m-time').value = ''; toast('Added'); save();
+  });
+
+  // ---------- kids ----------
+  $('kid-add').addEventListener('click', () => {
+    const name = $('kid-name').value.trim(); if (!name) { $('kid-name').focus(); return; }
+    data.kids.push({ id: uid(), name, color: COLORS[data.kids.length % COLORS.length] }); $('kid-name').value = ''; save();
+  });
+  $('kids').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; data.kids = data.kids.filter((k) => k.id !== b.dataset.id); if (filter === b.dataset.id) filter = ''; save(); });
+  $('clear-past').addEventListener('click', () => { const n = data.items.length; data.items = data.items.filter((i) => !i.date || i.date >= today()); toast('Removed ' + (n - data.items.length) + ' past items'); save(); });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { data = { items: [], kids: [] }; delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); save(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+  function renderKids() {
+    $('kids').innerHTML = data.kids.length ? data.kids.map((k) => '<li><span class="grow"><span class="tag" style="background:' + k.color + '">' + esc(k.name) + '</span></span><button class="del" data-id="' + k.id + '" aria-label="Remove">✕</button></li>').join('') : '<li class="empty">Add each child to colour-code their events.</li>';
+  }
+
+  function render() {
+    kidOptions($('paste-kid')); kidOptions($('m-kid'));
+    if (!$('m-date').value) $('m-date').value = today();
+    ({ upcoming: renderUpcoming, add: () => {}, kids: renderKids })[current]();
+  }
+  render();
+  if (!data.items.length) show('add');
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
