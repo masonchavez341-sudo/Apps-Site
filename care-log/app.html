@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>Family Care Log</title>
+<style>
+:root {
+  --bg: #f4f6f3; --card: #ffffff; --ink: #18201d; --muted: #5f6b66; --line: #dfe5e1;
+  --accent: #2f5d50; --accent-ink: #ffffff; --soft: #e3efe9; --warn: #b4441f; --ok: #2e7d32;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --card: #1a201e; --ink: #edf2ef; --muted: #9aa8a2; --line: #2c3532;
+    --accent: #7cc4ab; --accent-ink: #0d1a15; --soft: #1f3029; --warn: #f0875f; --ok: #7bc67f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --card: #1a201e; --ink: #edf2ef; --muted: #9aa8a2; --line: #2c3532;
+  --accent: #7cc4ab; --accent-ink: #0d1a15; --soft: #1f3029; --warn: #f0875f; --ok: #7bc67f;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
+header .sub { color: var(--muted); font-size: 14px; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 120px; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+textarea { min-height: 88px; resize: vertical; }
+.field { margin-bottom: 10px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.small { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.time { font-variant-numeric: tabular-nums; font-weight: 650; width: 52px; flex: none; }
+.grow { flex: 1; }
+.meta { color: var(--muted); font-size: 13px; }
+.check { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2px solid var(--line); background: transparent; display: grid; place-items: center; padding: 0; color: var(--accent-ink); }
+.check.on { background: var(--ok); border-color: var(--ok); }
+.check svg { width: 22px; height: 22px; }
+.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.chip { display: inline-block; background: var(--soft); color: var(--ink); border-radius: 99px; padding: 2px 9px; font-size: 13px; }
+.chip.open { background: transparent; border: 1px dashed var(--warn); color: var(--warn); }
+.amount { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.pos { color: var(--ok); } .neg { color: var(--warn); }
+.progress { height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.progress > i { display: block; height: 100%; background: var(--accent); }
+.note-text { white-space: pre-wrap; }
+.err { color: var(--warn); font-size: 14px; margin: 0 0 10px; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+.banner { background: var(--soft); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 96px; overflow: auto; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Care Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header>
+  <h1 id="title">Today</h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<main>
+  <div class="banner" id="join-banner" hidden>
+    <b>Invite received.</b> <span id="join-text"></span>
+    <div class="row" style="margin-top:10px"><button class="primary small" id="join-yes">Merge into my log</button><button class="ghost small" id="join-no">Ignore</button></div>
+  </div>
+
+  <section id="view-today">
+    <div class="card">
+      <h2>Medications <small id="dose-count"></small></h2>
+      <div class="progress"><i id="dose-bar" style="width:0"></i></div>
+      <ul class="list" id="doses" style="margin-top:8px"></ul>
+    </div>
+    <div class="card">
+      <h2>Today's jobs</h2>
+      <ul class="list" id="today-tasks"></ul>
+    </div>
+  </section>
+
+  <section id="view-rota" hidden>
+    <form class="card" id="task-form" autocomplete="off">
+      <h2>Add a job or visit</h2>
+      <div class="field"><label for="task-title">What</label><input id="task-title" placeholder="e.g. Drive Mom to cardiology"></div>
+      <div class="row">
+        <div class="field"><label for="task-date">Day</label><input id="task-date" type="date"></div>
+        <div class="field"><label for="task-who">Who</label><select id="task-who"></select></div>
+      </div>
+      <button class="primary" type="submit">Add</button>
+    </form>
+    <div class="card">
+      <h2>Next 14 days <small id="open-count"></small></h2>
+      <ul class="list" id="rota"></ul>
+    </div>
+  </section>
+
+  <section id="view-notes" hidden>
+    <form class="card" id="note-form" autocomplete="off">
+      <h2>New note</h2>
+      <div class="field"><textarea id="note-text" placeholder="Appointment notes, how they're doing, questions for the doctor"></textarea></div>
+      <button class="primary" type="submit">Save note</button>
+    </form>
+    <div class="card"><h2>Notes</h2><ul class="list" id="notes"></ul></div>
+  </section>
+
+  <section id="view-costs" hidden>
+    <div class="card"><h2>Who owes whom <small id="cost-total"></small></h2><ul class="list" id="balances"></ul></div>
+    <form class="card" id="cost-form" autocomplete="off">
+      <h2>Add a cost</h2>
+      <div class="row">
+        <div class="field"><label for="cost-what">For</label><input id="cost-what" placeholder="Pharmacy"></div>
+        <div class="field"><label for="cost-amt">Amount</label><input id="cost-amt" inputmode="decimal" placeholder="$0.00"></div>
+      </div>
+      <div class="field"><label for="cost-by">Paid by</label><select id="cost-by"></select></div>
+      <p class="err" id="cost-err" hidden></p>
+      <button class="primary" type="submit">Add cost</button>
+    </form>
+    <div class="card"><h2>All costs</h2><ul class="list" id="costs"></ul></div>
+  </section>
+
+  <section id="view-family" hidden>
+    <div class="card">
+      <h2>Share with family</h2>
+      <p class="meta" style="margin-top:0">The log lives on each phone. Send this link after changes; when someone opens it, their copy merges with yours. Newer edits win.</p>
+      <div class="row"><button class="primary" id="share">Send update link</button></div>
+      <details style="margin-top:10px"><summary class="meta">Paste a link someone sent you</summary>
+        <div class="field" style="margin-top:8px"><input id="paste" placeholder="https://…#join=…"></div>
+        <button class="ghost small" id="paste-go">Merge</button>
+      </details>
+    </div>
+    <form class="card" id="setup-form" autocomplete="off">
+      <h2>Care for</h2>
+      <div class="field"><input id="recipient" placeholder="e.g. Mom"></div>
+      <div class="field"><label for="me">This phone belongs to</label><select id="me"></select></div>
+      <button class="ghost small" type="submit">Save</button>
+    </form>
+    <div class="card">
+      <h2>Family</h2>
+      <ul class="list" id="members"></ul>
+      <div class="row" style="margin-top:8px"><input id="member-name" placeholder="Name"><button class="ghost" id="member-add" style="flex:0 0 auto">Add</button></div>
+    </div>
+    <div class="card">
+      <h2>Medication schedule</h2>
+      <ul class="list" id="meds"></ul>
+      <form id="med-form" autocomplete="off" style="margin-top:10px">
+        <div class="row">
+          <div class="field"><label for="med-name">Medicine</label><input id="med-name" placeholder="Name"></div>
+          <div class="field"><label for="med-dose">Dose</label><input id="med-dose" placeholder="10 mg"></div>
+        </div>
+        <div class="field"><label for="med-times">Times (24h, comma separated)</label><input id="med-times" placeholder="08:00, 20:00"></div>
+        <p class="err" id="med-err" hidden></p>
+        <button class="ghost" type="submit" style="width:100%">Add medicine</button>
+      </form>
+    </div>
+    <div class="card">
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load a sample family</button>
+      <button class="ghost" id="reset" style="width:100%;color:var(--warn)">Erase this phone's log</button>
+    </div>
+    <p class="meta">Family Care Log does not give medical advice. Always follow the prescriber's instructions.</p>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Today</button>
+  <button role="tab" data-view="rota" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rota</button>
+  <button role="tab" data-view="notes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h6"/></svg>Notes</button>
+  <button role="tab" data-view="costs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2 2.7 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg>Costs</button>
+  <button role="tab" data-view="family" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M15.5 14.7c2.6-.3 5 1.2 5.8 4.3"/></svg>Family</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Family Care Log core: data model, merge, balances, share encoding. No DOM. */
+(function (root) {
+  'use strict';
+  const LISTS = ['members', 'meds', 'doses', 'tasks', 'notes', 'costs'];
+
+  function empty() {
+    const s = { v: 1, recipient: { name: '', u: 0 } };
+    LISTS.forEach((k) => { s[k] = []; });
+    return s;
+  }
+
+  function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+
+  // Every record has id and u (last-updated ms). Deletes are tombstones (del: true) so they survive merges.
+  function upsert(state, list, rec, now) {
+    const r = Object.assign({}, rec, { id: rec.id || uid(), u: now });
+    const i = state[list].findIndex((x) => x.id === r.id);
+    if (i >= 0) state[list][i] = r; else state[list].push(r);
+    return r;
+  }
+  function remove(state, list, id, now) {
+    const r = state[list].find((x) => x.id === id);
+    if (r) { r.del = true; r.u = now; }
+  }
+  function live(state, list) { return state[list].filter((x) => !x.del); }
+
+  // Merge two copies: union by id, newer u wins. Same result whichever side merges first.
+  function merge(a, b) {
+    const out = empty();
+    out.recipient = (b.recipient && b.recipient.u > (a.recipient ? a.recipient.u : 0)) ? b.recipient : a.recipient;
+    LISTS.forEach((k) => {
+      const map = new Map();
+      [].concat(a[k] || [], b[k] || []).forEach((r) => {
+        const cur = map.get(r.id);
+        if (!cur || r.u > cur.u || (r.u === cur.u && JSON.stringify(r) > JSON.stringify(cur))) map.set(r.id, r);
+      });
+      out[k] = Array.from(map.values()).sort((x, y) => (x.id < y.id ? -1 : 1));
+    });
+    return out;
+  }
+
+  // Doses due on a date: one slot per med per time.
+  function slotsFor(state, date) {
+    const given = live(state, 'doses').filter((d) => d.date === date);
+    const out = [];
+    live(state, 'meds').forEach((m) => {
+      (m.times || []).slice().sort().forEach((time) => {
+        const g = given.find((d) => d.medId === m.id && d.time === time);
+        out.push({ med: m, time, given: g || null });
+      });
+    });
+    return out.sort((x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : x.med.name.localeCompare(y.med.name)));
+  }
+
+  // Equal split of all costs among current members. Positive balance = is owed money.
+  function balances(state) {
+    const members = live(state, 'members');
+    const costs = live(state, 'costs');
+    const total = costs.reduce((a, c) => a + c.cents, 0);
+    const share = members.length ? total / members.length : 0;
+    return {
+      totalCents: total,
+      rows: members.map((m) => {
+        const paid = costs.filter((c) => c.by === m.id).reduce((a, c) => a + c.cents, 0);
+        return { member: m, paidCents: paid, balanceCents: Math.round(paid - share) };
+      }),
+    };
+  }
+
+  function parseMoney(s) {
+    const m = /^\s*\$?\s*(\d{1,7})(?:[.,](\d{1,2}))?\s*$/.exec(String(s));
+    if (!m) return null;
+    return Number(m[1]) * 100 + (m[2] ? Number(m[2].padEnd(2, '0')) : 0);
+  }
+  function fmtMoney(c) {
+    const neg = c < 0; c = Math.abs(Math.round(c));
+    return (neg ? '-' : '') + '$' + Math.floor(c / 100).toLocaleString('en-US') + '.' + String(c % 100).padStart(2, '0');
+  }
+
+  // Share codes: "z." + base64url(deflate(json)) when CompressionStream exists, else "j." + base64url(json).
+  function b64urlFromBytes(bytes) {
+    let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function bytesFromB64url(t) {
+    const s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+    const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  async function pipe(bytes, stream) {
+    const out = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+    return new Uint8Array(out);
+  }
+  async function encodeShare(state, useCompression) {
+    const json = new TextEncoder().encode(JSON.stringify(state));
+    if (useCompression !== false && typeof CompressionStream !== 'undefined') return 'z.' + b64urlFromBytes(await pipe(json, new CompressionStream('deflate-raw')));
+    return 'j.' + b64urlFromBytes(json);
+  }
+  async function decodeShare(code) {
+    const kind = code.slice(0, 2), body = code.slice(2);
+    let bytes;
+    if (kind === 'z.') bytes = await pipe(bytesFromB64url(body), new DecompressionStream('deflate-raw'));
+    else if (kind === 'j.') bytes = bytesFromB64url(body);
+    else throw new Error('This link is not a Family Care Log invite.');
+    const s = JSON.parse(new TextDecoder().decode(bytes));
+    if (!s || s.v !== 1) throw new Error('This invite is from a newer version of the app.');
+    return merge(empty(), s);
+  }
+
+  const api = { LISTS, empty, uid, upsert, remove, live, merge, slotsFor, balances, parseMoney, fmtMoney, encodeShare, decodeShare };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CareCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Family Care Log UI. Depends on window.CareCore. */
+(function () {
+  'use strict';
+  const C = window.CareCore;
+  const KEY = 'carelog.state.v1', ME = 'carelog.me.v1';
+  const $ = (id) => document.getElementById(id);
+  const now = () => Date.now();
+
+  // ---------- storage ----------
+  let state = C.empty(), me = '';
+  try { const s = localStorage.getItem(KEY); if (s) state = C.merge(C.empty(), JSON.parse(s)); me = localStorage.getItem(ME) || ''; } catch (e) { /* in-memory only */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem(ME, me); } catch (e) { toast('Could not save on this device.'); } render(); }
+
+  // ---------- helpers ----------
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function addDays(s, n) { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); }
+  function dayLabel(s) {
+    if (s === today()) return 'Today'; if (s === addDays(today(), 1)) return 'Tomorrow';
+    const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function nameOf(id) { const m = state.members.find((x) => x.id === id); return m && !m.del ? m.name : (m ? m.name + ' (removed)' : 'Someone'); }
+  function fmtStamp(t) { return new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  function memberOptions(sel, withOpen) {
+    const ms = C.live(state, 'members');
+    sel.innerHTML = (withOpen ? '<option value="">Needs someone</option>' : '') + ms.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('');
+    if (me && ms.some((m) => m.id === me) && !withOpen) sel.value = me;
+  }
+  function needMe() {
+    if (me && C.live(state, 'members').some((m) => m.id === me)) return true;
+    toast('First add your name under Family and pick it as this phone\'s owner.'); show('family'); return false;
+  }
+
+  // ---------- navigation ----------
+  const TITLES = { today: 'Today', rota: 'Rota', notes: 'Notes', costs: 'Costs', family: 'Family' };
+  let current = 'today';
+  function show(v) {
+    current = v;
+    Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- today ----------
+  $('doses').addEventListener('click', (e) => {
+    const b = e.target.closest('.check'); if (!b || !needMe()) return;
+    const { med, time, dose } = b.dataset;
+    if (dose) { C.remove(state, 'doses', dose, now()); toast('Unmarked'); }
+    else { C.upsert(state, 'doses', { medId: med, date: today(), time, by: me, at: now() }, now()); toast('Marked as given'); }
+    save();
+  });
+  function renderToday() {
+    const slots = C.slotsFor(state, today());
+    const done = slots.filter((s) => s.given).length;
+    $('dose-count').textContent = slots.length ? done + ' of ' + slots.length + ' given' : '';
+    $('dose-bar').style.width = slots.length ? (100 * done / slots.length) + '%' : '0';
+    $('doses').innerHTML = slots.length ? slots.map((s) =>
+      '<li><span class="time">' + esc(s.time) + '</span><span class="grow"><b>' + esc(s.med.name) + '</b> ' + esc(s.med.dose || '') +
+      '<br><span class="meta">' + (s.given ? 'Given by ' + esc(nameOf(s.given.by)) + ' at ' + new Date(s.given.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'Not yet') + '</span></span>' +
+      '<button class="check' + (s.given ? ' on' : '') + '" data-med="' + esc(s.med.id) + '" data-time="' + esc(s.time) + '"' + (s.given ? ' data-dose="' + esc(s.given.id) + '"' : '') + ' aria-label="' + (s.given ? 'Unmark' : 'Mark given') + '">' + (s.given ? CHECK : '') + '</button></li>'
+    ).join('') : '<li class="empty">No medicines yet. Add them under Family.</li>';
+    const tasks = C.live(state, 'tasks').filter((t) => t.date === today());
+    $('today-tasks').innerHTML = tasks.length ? tasks.map(taskRow).join('') : '<li class="empty">Nothing planned for today.</li>';
+  }
+
+  // ---------- rota ----------
+  function taskRow(t) {
+    return '<li><span class="grow">' + (t.done ? '<s>' + esc(t.title) + '</s>' : esc(t.title)) + '<br>' +
+      (t.who ? '<span class="chip">' + esc(nameOf(t.who)) + '</span>' : '<button class="chip open claim" data-id="' + esc(t.id) + '">Needs someone. I\'ll do it</button>') + '</span>' +
+      '<button class="check' + (t.done ? ' on' : '') + ' done" data-id="' + esc(t.id) + '" aria-label="Done">' + (t.done ? CHECK : '') + '</button>' +
+      '<button class="del" data-id="' + esc(t.id) + '" aria-label="Delete">✕</button></li>';
+  }
+  function onTaskClick(e) {
+    const id = (e.target.closest('[data-id]') || {}).dataset?.id; if (!id) return;
+    const t = state.tasks.find((x) => x.id === id); if (!t) return;
+    if (e.target.closest('.claim')) { if (!needMe()) return; C.upsert(state, 'tasks', Object.assign({}, t, { who: me }), now()); toast('It\'s yours'); }
+    else if (e.target.closest('.done')) C.upsert(state, 'tasks', Object.assign({}, t, { done: !t.done }), now());
+    else if (e.target.closest('.del')) { C.remove(state, 'tasks', id, now()); toast('Deleted'); }
+    else return;
+    save();
+  }
+  $('rota').addEventListener('click', onTaskClick);
+  $('today-tasks').addEventListener('click', onTaskClick);
+  $('task-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('task-title').value.trim(); if (!title) { $('task-title').focus(); return; }
+    C.upsert(state, 'tasks', { title, date: $('task-date').value || today(), who: $('task-who').value, done: false }, now());
+    $('task-title').value = ''; toast('Added'); save();
+  });
+  function renderRota() {
+    memberOptions($('task-who'), true);
+    if (!$('task-date').value) $('task-date').value = today();
+    const end = addDays(today(), 14);
+    const ts = C.live(state, 'tasks').filter((t) => t.date >= today() && t.date <= end).sort((a, b) => (a.date + a.title).localeCompare(b.date + b.title));
+    const open = ts.filter((t) => !t.who && !t.done).length;
+    $('open-count').textContent = open ? open + ' need someone' : '';
+    let last = '', html = '';
+    ts.forEach((t) => { if (t.date !== last) { html += '<li class="meta" style="padding-bottom:0;border:0;font-weight:650">' + esc(dayLabel(t.date)) + '</li>'; last = t.date; } html += taskRow(t); });
+    $('rota').innerHTML = html || '<li class="empty">Nothing planned in the next two weeks.</li>';
+  }
+
+  // ---------- notes ----------
+  $('note-form').addEventListener('submit', (e) => {
+    e.preventDefault(); const text = $('note-text').value.trim(); if (!text || !needMe()) return;
+    C.upsert(state, 'notes', { t: now(), by: me, text }, now()); $('note-text').value = ''; toast('Saved'); save();
+  });
+  $('notes').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; C.remove(state, 'notes', b.dataset.id, now()); save(); });
+  function renderNotes() {
+    const ns = C.live(state, 'notes').sort((a, b) => b.t - a.t);
+    $('notes').innerHTML = ns.length ? ns.map((n) => '<li style="align-items:flex-start"><span class="grow"><span class="meta">' + esc(nameOf(n.by)) + ' · ' + fmtStamp(n.t) + '</span><div class="note-text">' + esc(n.text) + '</div></span><button class="del" data-id="' + esc(n.id) + '" aria-label="Delete">✕</button></li>').join('') : '<li class="empty">No notes yet.</li>';
+  }
+
+  // ---------- costs ----------
+  $('cost-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cents = C.parseMoney($('cost-amt').value), what = $('cost-what').value.trim(), by = $('cost-by').value;
+    const err = !what ? 'Say what it was for.' : cents == null || cents <= 0 ? 'Enter an amount like 12.50.' : !by ? 'Add family members first.' : '';
+    $('cost-err').textContent = err; $('cost-err').hidden = !err; if (err) return;
+    C.upsert(state, 'costs', { t: now(), by, cents, what }, now()); $('cost-what').value = ''; $('cost-amt').value = ''; toast('Added ' + C.fmtMoney(cents)); save();
+  });
+  $('costs').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; C.remove(state, 'costs', b.dataset.id, now()); save(); });
+  function renderCosts() {
+    memberOptions($('cost-by'), false);
+    const b = C.balances(state);
+    $('cost-total').textContent = b.totalCents ? C.fmtMoney(b.totalCents) + ' total' : '';
+    $('balances').innerHTML = b.rows.length && b.totalCents ? b.rows.map((r) =>
+      '<li><span class="grow"><b>' + esc(r.member.name) + '</b><br><span class="meta">paid ' + C.fmtMoney(r.paidCents) + '</span></span><span class="amount ' + (r.balanceCents > 0 ? 'pos' : r.balanceCents < 0 ? 'neg' : '') + '">' +
+      (r.balanceCents > 0 ? 'is owed ' + C.fmtMoney(r.balanceCents) : r.balanceCents < 0 ? 'owes ' + C.fmtMoney(-r.balanceCents) : 'even') + '</span></li>').join('') +
+      '<li class="meta" style="border:0">Costs are split equally between everyone in the family list.</li>'
+      : '<li class="empty">No costs yet.</li>';
+    const cs = C.live(state, 'costs').sort((a, b2) => b2.t - a.t);
+    $('costs').innerHTML = cs.length ? cs.map((c) => '<li><span class="grow">' + esc(c.what) + '<br><span class="meta">' + esc(nameOf(c.by)) + ' · ' + fmtStamp(c.t) + '</span></span><span class="amount">' + C.fmtMoney(c.cents) + '</span><button class="del" data-id="' + esc(c.id) + '" aria-label="Delete">✕</button></li>').join('') : '<li class="empty">Nothing yet.</li>';
+  }
+
+  // ---------- family ----------
+  $('setup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('recipient').value.trim();
+    if (name !== state.recipient.name) state.recipient = { name, u: now() };
+    me = $('me').value; toast('Saved'); save();
+  });
+  $('member-add').addEventListener('click', () => {
+    const name = $('member-name').value.trim(); if (!name) { $('member-name').focus(); return; }
+    const m = C.upsert(state, 'members', { name }, now()); if (!me) me = m.id;
+    $('member-name').value = ''; save();
+  });
+  $('members').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; C.remove(state, 'members', b.dataset.id, now()); if (me === b.dataset.id) me = ''; save(); });
+  $('med-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('med-name').value.trim();
+    const times = $('med-times').value.split(/[,\s]+/).filter(Boolean).map((t) => { const m = /^(\d{1,2}):?(\d{2})$/.exec(t); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ':' + m[2] : null; });
+    const err = !name ? 'Enter the medicine name.' : !times.length || times.includes(null) ? 'Enter times like 08:00, 20:00.' : '';
+    $('med-err').textContent = err; $('med-err').hidden = !err; if (err) return;
+    C.upsert(state, 'meds', { name, dose: $('med-dose').value.trim(), times: Array.from(new Set(times)) }, now());
+    ['med-name', 'med-dose', 'med-times'].forEach((id) => { $(id).value = ''; }); toast('Added ' + name); save();
+  });
+  $('meds').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; C.remove(state, 'meds', b.dataset.id, now()); save(); });
+  function renderFamily() {
+    if (document.activeElement !== $('recipient')) $('recipient').value = state.recipient.name || '';
+    const ms = C.live(state, 'members');
+    $('me').innerHTML = '<option value="">Choose…</option>' + ms.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join(''); $('me').value = me;
+    $('members').innerHTML = ms.length ? ms.map((m) => '<li><span class="grow">' + esc(m.name) + (m.id === me ? ' <span class="chip">this phone</span>' : '') + '</span><button class="del" data-id="' + esc(m.id) + '" aria-label="Remove">✕</button></li>').join('') : '<li class="empty">Add yourself and the people who help.</li>';
+    const meds = C.live(state, 'meds');
+    $('meds').innerHTML = meds.length ? meds.map((m) => '<li><span class="grow"><b>' + esc(m.name) + '</b> ' + esc(m.dose || '') + '<br><span class="meta">' + esc((m.times || []).slice().sort().join(', ')) + '</span></span><button class="del" data-id="' + esc(m.id) + '" aria-label="Remove">✕</button></li>').join('') : '<li class="empty">No medicines yet.</li>';
+  }
+
+  // ---------- sharing ----------
+  async function shareLink() {
+    const code = await C.encodeShare(state);
+    return location.href.split('#')[0] + '#join=' + code;
+  }
+  $('share').addEventListener('click', async () => {
+    const url = await shareLink();
+    const text = 'Family Care Log update for ' + (state.recipient.name || 'our family') + '. Open this link to merge it into your copy:';
+    try { if (navigator.share) { await navigator.share({ title: 'Family Care Log', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it into a message.'); } catch (e) { toast('Could not open the share sheet here. Try it on the installed app.'); }
+  });
+  let pending = null;
+  async function offerJoin(code) {
+    try {
+      pending = await C.decodeShare(code);
+      const n = C.live(pending, 'members').map((m) => m.name).join(', ');
+      $('join-text').textContent = 'Care log for ' + (pending.recipient.name || 'someone') + (n ? ' from ' + n : '') + '.';
+      $('join-banner').hidden = false;
+    } catch (e) { toast(e.message || 'That link could not be read.'); }
+  }
+  $('join-yes').addEventListener('click', () => {
+    if (!pending) return; state = C.merge(state, pending); pending = null; $('join-banner').hidden = true;
+    history.replaceState(null, '', location.pathname + location.search); toast('Merged. You are up to date.');
+    if (!me) show('family'); save();
+  });
+  $('join-no').addEventListener('click', () => { pending = null; $('join-banner').hidden = true; history.replaceState(null, '', location.pathname + location.search); });
+  $('paste-go').addEventListener('click', () => { const m = /#join=([^\s]+)/.exec($('paste').value); if (m) { offerJoin(m[1]); $('paste').value = ''; window.scrollTo(0, 0); } else toast('Paste the whole link.'); });
+  function checkHash() { const m = /^#join=(.+)$/.exec(location.hash); if (m) offerJoin(m[1]); }
+  window.addEventListener('hashchange', checkHash);
+
+  // ---------- demo + reset ----------
+  $('demo').addEventListener('click', () => {
+    const t = now(), s = C.empty();
+    s.recipient = { name: 'Mom', u: t };
+    const ana = C.upsert(s, 'members', { name: 'Ana' }, t), ben = C.upsert(s, 'members', { name: 'Ben' }, t), cara = C.upsert(s, 'members', { name: 'Cara' }, t);
+    const m1 = C.upsert(s, 'meds', { name: 'Lisinopril', dose: '10 mg', times: ['08:00'] }, t);
+    C.upsert(s, 'meds', { name: 'Metformin', dose: '500 mg', times: ['08:00', '18:00'] }, t);
+    C.upsert(s, 'meds', { name: 'Donepezil', dose: '5 mg', times: ['21:00'] }, t);
+    C.upsert(s, 'doses', { medId: m1.id, date: today(), time: '08:00', by: ana.id, at: t - 3600000 }, t);
+    C.upsert(s, 'tasks', { title: 'Pick up prescriptions', date: today(), who: ben.id, done: false }, t);
+    C.upsert(s, 'tasks', { title: 'Cardiology appointment, 10:30', date: addDays(today(), 2), who: ana.id, done: false }, t);
+    C.upsert(s, 'tasks', { title: 'Evening visit and dinner', date: addDays(today(), 3), who: '', done: false }, t);
+    C.upsert(s, 'tasks', { title: 'Weekly groceries', date: addDays(today(), 5), who: cara.id, done: false }, t);
+    C.upsert(s, 'notes', { t: t - 86400000, by: ana.id, text: 'Dr. Patel says BP is better. Recheck in 3 months. Ask about the dizziness in the mornings.' }, t);
+    C.upsert(s, 'costs', { t: t - 172800000, by: ana.id, cents: 8640, what: 'Pharmacy co-pays' }, t);
+    C.upsert(s, 'costs', { t: t - 86400000, by: ben.id, cents: 2400, what: 'Hospital parking' }, t);
+    state = C.merge(state, s); if (!me) me = ana.id; toast('Sample family loaded (all names are examples).'); save();
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { state = C.empty(); me = ''; delete b.dataset.armed; b.textContent = 'Erase this phone\'s log'; toast('Erased.'); save(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything on this phone';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase this phone\'s log'; }, 4000);
+  });
+
+  // ---------- render ----------
+  function render() {
+    const r = state.recipient.name;
+    $('title').textContent = current === 'today' && r ? 'Today for ' + r : TITLES[current];
+    $('subtitle').textContent = current === 'today' ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+    ({ today: renderToday, rota: renderRota, notes: renderNotes, costs: renderCosts, family: renderFamily })[current]();
+  }
+  render();
+  checkHash();
+  if (!C.live(state, 'members').length && !location.hash) show('family');
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
