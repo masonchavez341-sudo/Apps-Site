@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5c">
+<title>Steady</title>
+<style>
+:root { --bg: #f3f7f5; --card: #ffffff; --ink: #132019; --muted: #5b6a63; --line: #dbe5e0; --accent: #0f6b5c; --accent-ink: #fff; --soft: #dcefe9; --sun: #e3a21a; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1513; --card: #17201d; --ink: #e9f2ee; --muted: #98aaa2; --line: #28352f; --accent: #5cc7ae; --accent-ink: #062019; --soft: #1b2e28; --sun: #f2c14e; } }
+:root[data-theme="dark"] { --bg: #0e1513; --card: #17201d; --ink: #e9f2ee; --muted: #98aaa2; --line: #28352f; --accent: #5cc7ae; --accent-ink: #062019; --soft: #1b2e28; --sun: #f2c14e; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+header .sub { color: var(--muted); font-size: 14px; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.hero { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+.ring { width: 150px; height: 150px; }
+.ring text { fill: var(--ink); }
+.big { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 100px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.quick button { min-height: 46px; background: var(--soft); color: var(--ink); font-weight: 650; border-radius: 12px; padding: 0; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+.field { margin-bottom: 10px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.list > li:first-child { border-top: 0; }
+.habit { cursor: pointer; }
+.tick { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: var(--accent-ink); }
+.on .tick { background: var(--accent); border-color: var(--accent); }
+.tick svg { width: 20px; height: 20px; }
+.grow { flex: 1; }
+.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 150px; position: relative; margin-top: 8px; }
+.bars .b { background: var(--soft); border-radius: 6px 6px 0 0; position: relative; }
+.bars .b.hit { background: var(--accent); }
+.bars .goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sun); }
+.bars .goal span { position: absolute; right: 0; top: -20px; font-size: 12px; color: var(--muted); background: var(--card); padding: 0 4px; }
+.blabels { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+.track { height: 14px; background: var(--soft); border-radius: 99px; position: relative; margin: 26px 0 26px; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 99px; }
+.track .mk { position: absolute; top: -22px; transform: translateX(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.track .mk::after { content: ""; position: absolute; left: 50%; top: 18px; height: 22px; border-left: 2px solid var(--sun); }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+@media (max-width: 360px) { .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></header>
+<main>
+  <section id="view-today">
+    <div class="card">
+      <div class="hero">
+        <svg class="ring" viewBox="0 0 150 150" id="ring" role="img" aria-label="Activity this week"></svg>
+        <div><div class="meta">Active minutes this week</div><div class="big" id="week-min">0</div><div class="meta" id="week-left"></div></div>
+      </div>
+      <div class="quick" id="quick"><button data-m="10">+10</button><button data-m="20">+20</button><button data-m="30">+30</button><button data-m="45">+45</button></div>
+      <p class="meta" id="today-min" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card"><h2>Today's habits <small id="streak"></small></h2><ul class="list" id="habits"></ul></div>
+  </section>
+
+  <section id="view-progress" hidden>
+    <div class="card"><h2>Weekly activity <small>last 8 weeks</small></h2><div class="bars" id="bars"></div><div class="blabels" id="blabels"></div></div>
+    <div class="card">
+      <h2>Weight <small id="w-sum"></small></h2>
+      <div id="w-track"></div>
+      <div class="row"><input id="w-in" inputmode="decimal" placeholder="Today's weight"><button class="ghost" id="w-add" style="flex:0 0 auto">Log</button></div>
+      <ul class="list" id="w-list" style="margin-top:8px"></ul>
+    </div>
+  </section>
+
+  <section id="view-setup" hidden>
+    <form class="card" id="setup" autocomplete="off">
+      <h2>Starting point</h2>
+      <div class="row">
+        <div class="field"><label for="s-weight">Starting weight</label><input id="s-weight" inputmode="decimal"></div>
+        <div class="field"><label for="s-unit">Unit</label><select id="s-unit"><option>lb</option><option>kg</option></select></div>
+      </div>
+      <button class="ghost" type="submit" style="width:100%">Save</button>
+    </form>
+    <div class="card">
+      <h2>Habits</h2>
+      <ul class="list" id="habit-edit"></ul>
+      <div class="row" style="margin-top:8px"><input id="h-new" placeholder="Add a habit"><button class="ghost" id="h-add" style="flex:0 0 auto">Add</button></div>
+    </div>
+    <div class="card">
+      <h2>Why these goals</h2>
+      <p style="margin-top:0">In the research CDC cites for its lifestyle change program, people with prediabetes who lost 5 to 7% of body weight and were active at least 150 minutes a week had 58% fewer cases of type 2 diabetes.</p>
+      <p><a href="https://www.cdc.gov/diabetes/hcp/lifestyle-change-program/index.html" style="color:var(--accent)">Read CDC's summary</a>. Ask your doctor about a CDC-recognized program near you.</p>
+      <p class="meta">Steady is a habit log, not medical advice or treatment. Talk to your doctor before changing diet, exercise or medicines.</p>
+    </div>
+    <div class="card">
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load sample data</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+  </section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Today</button>
+  <button role="tab" data-view="progress" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Progress</button>
+  <button role="tab" data-view="setup" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>Setup</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Steady core: weekly activity, weight progress toward 5-7%, habit streaks. No DOM.
+   Targets come from the research CDC cites for its lifestyle change program:
+   5 to 7% weight loss and at least 150 minutes of activity a week. */
+(function (root) {
+  'use strict';
+  const ACTIVITY_GOAL = 150;
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
+
+  // Weeks start on Monday.
+  function weekStart(s) { const d = parse(s); const back = (d.getDay() + 6) % 7; d.setDate(d.getDate() - back); return ymd(d); }
+
+  function weekMinutes(logs, day) {
+    const start = weekStart(day), end = addDays(start, 6);
+    return logs.filter((l) => l.date >= start && l.date <= end).reduce((a, l) => a + (l.minutes || 0), 0);
+  }
+
+  // Minutes per week for the last n weeks (oldest first), for the chart.
+  function weeklySeries(logs, day, n) {
+    const out = []; let s = weekStart(day);
+    for (let i = 0; i < n; i++) { out.unshift({ week: s, minutes: weekMinutes(logs, s) }); s = addDays(s, -7); }
+    return out;
+  }
+
+  function round1(x) { return Math.round(x * 10) / 10; }
+  // start and current weights in the same unit. Returns null without a start weight.
+  function weightProgress(start, weights) {
+    if (!(start > 0)) return null;
+    const sorted = weights.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const current = sorted.length ? sorted[sorted.length - 1].value : start;
+    const lostPct = (start - current) / start * 100;
+    return {
+      start, current,
+      lost: round1(start - current),
+      lostPct: round1(lostPct),
+      target5: round1(start * 0.95),
+      target7: round1(start * 0.93),
+      reached: lostPct >= 5,
+    };
+  }
+
+  // Consecutive days up to today (or yesterday, if today isn't logged yet) with every habit ticked.
+  function streak(checks, habits, today) {
+    if (!habits.length) return 0;
+    const full = (d) => habits.every((h) => checks[d] && checks[d][h.id]);
+    let d = full(today) ? today : addDays(today, -1), n = 0;
+    while (full(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  function parseWeight(s) { const v = parseFloat(String(s).replace(',', '.')); return v > 20 && v < 1000 ? round1(v) : null; }
+
+  const api = { ACTIVITY_GOAL, ymd, addDays, weekStart, weekMinutes, weeklySeries, weightProgress, streak, parseWeight };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SteadyCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Steady UI. Depends on window.SteadyCore. */
+(function () {
+  'use strict';
+  const C = window.SteadyCore;
+  const KEY = 'steady.v1';
+  const $ = (id) => document.getElementById(id);
+  const DEFAULT_HABITS = ['Walked 10 minutes after a meal', 'Water instead of a sugary drink', 'Vegetables at two meals', 'In bed in time for 7 hours of sleep'];
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  let d = { start: null, unit: 'lb', activity: [], weights: [], habits: DEFAULT_HABITS.map((name) => ({ id: uid(), name })), checks: {} };
+  try { const s = localStorage.getItem(KEY); if (s) d = Object.assign(d, JSON.parse(s)); } catch (e) { /* memory only */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Could not save on this device.'); } render(); }
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const today = () => C.ymd(new Date());
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  function short(s) { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+
+  const TITLES = { today: 'Today', progress: 'Progress', setup: 'Setup' };
+  let current = 'today';
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('title').textContent = TITLES[v]; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- today ----------
+  function ring(min) {
+    const r = 62, c = 2 * Math.PI * r, f = Math.min(1, min / C.ACTIVITY_GOAL);
+    return '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="var(--soft)" stroke-width="16"/>' +
+      '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + (f >= 1 ? 'var(--sun)' : 'var(--accent)') + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 75 75)"/>' +
+      '<text x="75" y="72" text-anchor="middle" font-size="26" font-weight="700">' + Math.round(f * 100) + '%</text><text x="75" y="94" text-anchor="middle" font-size="12" style="fill:var(--muted)">of 150 min</text>';
+  }
+  function renderToday() {
+    const t = today(), wk = C.weekMinutes(d.activity, t);
+    $('subtitle').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    $('ring').innerHTML = ring(wk);
+    $('week-min').textContent = wk;
+    const daysLeft = 7 - ((new Date().getDay() + 6) % 7);
+    $('week-left').textContent = wk >= C.ACTIVITY_GOAL ? 'Weekly goal reached.' : (C.ACTIVITY_GOAL - wk) + ' min to go, ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' left (about ' + Math.ceil((C.ACTIVITY_GOAL - wk) / daysLeft) + ' a day)';
+    const tm = d.activity.filter((a) => a.date === t).reduce((s, a) => s + a.minutes, 0);
+    $('today-min').innerHTML = tm ? 'Today: ' + tm + ' min · <button class="del" id="undo" style="min-height:0;color:var(--accent)">Undo last</button>' : 'Brisk walking, cycling, dancing and gardening all count.';
+    const c = d.checks[t] || {};
+    $('habits').innerHTML = d.habits.length ? d.habits.map((h) => '<li class="habit' + (c[h.id] ? ' on' : '') + '" data-id="' + h.id + '"><span class="grow">' + esc(h.name) + '</span><span class="tick">' + (c[h.id] ? CHECK : '') + '</span></li>').join('') : '<li class="empty">Add habits under Setup.</li>';
+    const s = C.streak(d.checks, d.habits, t);
+    $('streak').textContent = s ? s + (s === 1 ? '-day' : '-day') + ' streak' : '';
+  }
+  $('quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; d.activity.push({ id: uid(), date: today(), minutes: +b.dataset.m }); toast('+' + b.dataset.m + ' active minutes'); save(); });
+  $('today-min').addEventListener('click', (e) => {
+    if (e.target.id !== 'undo') return;
+    for (let i = d.activity.length - 1; i >= 0; i--) if (d.activity[i].date === today()) { d.activity.splice(i, 1); break; }
+    save();
+  });
+  $('habits').addEventListener('click', (e) => {
+    const li = e.target.closest('.habit'); if (!li) return;
+    const t = today(); d.checks[t] = d.checks[t] || {};
+    if (d.checks[t][li.dataset.id]) delete d.checks[t][li.dataset.id]; else d.checks[t][li.dataset.id] = 1;
+    save();
+  });
+
+  // ---------- progress ----------
+  function renderProgress() {
+    $('subtitle').textContent = '';
+    const series = C.weeklySeries(d.activity, today(), 8);
+    const max = Math.max(C.ACTIVITY_GOAL * 1.3, ...series.map((s) => s.minutes));
+    $('bars').innerHTML = series.map((s) => '<div class="b' + (s.minutes >= C.ACTIVITY_GOAL ? ' hit' : '') + '" style="height:' + (s.minutes / max * 100).toFixed(1) + '%" title="' + s.minutes + ' min"></div>').join('') +
+      '<div class="goal" style="bottom:' + (C.ACTIVITY_GOAL / max * 100).toFixed(1) + '%"><span>150 min</span></div>';
+    $('blabels').innerHTML = series.map((s, i) => '<span>' + (i === 7 ? 'This wk' : short(s.week)) + '</span>').join('');
+    const p = C.weightProgress(d.start, d.weights), u = d.unit;
+    if (!p) { $('w-sum').textContent = ''; $('w-track').innerHTML = '<p class="meta" style="margin-top:0">Set a starting weight under Setup to track progress toward the 5 to 7% range.</p>'; }
+    else {
+      const pct = Math.max(0, Math.min(p.lostPct, 8));
+      $('w-sum').textContent = (p.lost >= 0 ? 'down ' + p.lost : 'up ' + (-p.lost)) + ' ' + u + ' (' + Math.abs(p.lostPct) + '%)';
+      $('w-track').innerHTML = '<div class="track"><i style="width:' + (pct / 8 * 100) + '%"></i><span class="mk" style="left:' + (5 / 8 * 100) + '%">5% · ' + p.target5 + '</span><span class="mk" style="left:' + (7 / 8 * 100) + '%">7% · ' + p.target7 + '</span></div>' +
+        '<p class="meta" style="margin-top:0">Start ' + p.start + ' ' + u + ' · now ' + p.current + ' ' + u + (p.reached ? ' · 5% reached' : '') + '</p>';
+    }
+    const ws = d.weights.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
+    $('w-list').innerHTML = ws.map((w) => '<li><span class="grow">' + short(w.date) + '</span><b>' + w.value + ' ' + u + '</b><button class="del" data-id="' + w.id + '" aria-label="Delete">✕</button></li>').join('');
+  }
+  $('w-add').addEventListener('click', () => {
+    const v = C.parseWeight($('w-in').value); if (v == null) { toast('Enter a weight like 182.4'); return; }
+    d.weights = d.weights.filter((w) => w.date !== today()); d.weights.push({ id: uid(), date: today(), value: v });
+    if (!d.start) d.start = v;
+    $('w-in').value = ''; toast('Logged'); save();
+  });
+  $('w-list').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; d.weights = d.weights.filter((w) => w.id !== b.dataset.id); save(); });
+
+  // ---------- setup ----------
+  function renderSetup() {
+    $('subtitle').textContent = '';
+    if (document.activeElement !== $('s-weight')) $('s-weight').value = d.start || '';
+    $('s-unit').value = d.unit;
+    $('habit-edit').innerHTML = d.habits.map((h) => '<li><span class="grow">' + esc(h.name) + '</span><button class="del" data-id="' + h.id + '" aria-label="Remove">✕</button></li>').join('') || '<li class="empty">No habits.</li>';
+  }
+  $('setup').addEventListener('submit', (e) => {
+    e.preventDefault(); const v = $('s-weight').value.trim();
+    if (v && C.parseWeight(v) == null) { toast('Enter a weight like 182.4'); return; }
+    d.start = v ? C.parseWeight(v) : null; d.unit = $('s-unit').value; toast('Saved'); save();
+  });
+  $('h-add').addEventListener('click', () => { const n = $('h-new').value.trim(); if (!n) return; d.habits.push({ id: uid(), name: n }); $('h-new').value = ''; save(); });
+  $('habit-edit').addEventListener('click', (e) => { const b = e.target.closest('.del'); if (!b) return; d.habits = d.habits.filter((h) => h.id !== b.dataset.id); save(); });
+  $('demo').addEventListener('click', () => {
+    const t = today(); d.activity = []; d.weights = []; d.checks = {}; d.start = 212; d.unit = 'lb';
+    for (let i = 55; i >= 0; i--) {
+      const day = C.addDays(t, -i), seed = (i * 37) % 11;
+      if (seed % 3 !== 0) d.activity.push({ id: uid(), date: day, minutes: 10 + seed * 4 + (i < 21 ? 10 : 0) });
+      if (i <= 6 && i > 0) d.checks[day] = Object.fromEntries(d.habits.map((h) => [h.id, 1]));
+      if (i % 7 === 0) d.weights.push({ id: uid(), date: day, value: Math.round((212 - (55 - i) * 0.13) * 10) / 10 });
+    }
+    toast('Sample data loaded (made-up numbers).'); save(); show('progress');
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { d.activity = []; d.weights = []; d.checks = {}; d.start = null; delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); save(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+
+  function render() { ({ today: renderToday, progress: renderProgress, setup: renderSetup })[current](); }
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
