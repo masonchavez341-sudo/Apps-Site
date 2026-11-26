@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<title>BP Log</title>
+<style>
+:root {
+  --bg: #f6f5f3; --card: #ffffff; --ink: #1c1b1a; --muted: #6b6762; --line: #e4e1dc;
+  --accent: #b3261e; --accent-ink: #ffffff;
+  --c-normal: #2e7d32; --c-elevated: #a0790a; --c-stage1: #d9640f; --c-stage2: #c62828; --c-severe: #7b1fa2;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141312; --card: #1f1e1c; --ink: #f1efec; --muted: #a39f99; --line: #34312e;
+    --accent: #ef6b5f; --accent-ink: #1a0d0b;
+    --c-normal: #66bb6a; --c-elevated: #e0b43a; --c-stage1: #f39a4f; --c-stage2: #ef5350; --c-severe: #ba68c8;
+  }
+}
+:root[data-theme="dark"] {
+    --bg: #141312; --card: #1f1e1c; --ink: #f1efec; --muted: #a39f99; --line: #34312e;
+    --accent: #ef6b5f; --accent-ink: #1a0d0b;
+    --c-normal: #66bb6a; --c-elevated: #e0b43a; --c-stage1: #f39a4f; --c-stage2: #ef5350; --c-severe: #ba68c8;
+  }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; align-items: baseline; justify-content: space-between; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+header .sub { color: var(--muted); font-size: 14px; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 48px; }
+input.big { font-size: 30px; font-weight: 650; text-align: center; padding: 8px; font-variant-numeric: tabular-nums; }
+.field { margin-bottom: 12px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 48px; padding: 0 18px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; font-size: 17px; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.danger { background: transparent; color: var(--c-stage2); border: 1px solid var(--line); }
+.err { color: var(--c-stage2); font-size: 14px; margin: 0 0 10px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.bp { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 92px; }
+.meta { color: var(--muted); font-size: 13px; flex: 1; }
+.pill { font-size: 12px; font-weight: 650; padding: 3px 8px; border-radius: 99px; color: #fff; white-space: nowrap; }
+.pill.normal { background: var(--c-normal); } .pill.elevated { background: var(--c-elevated); }
+.pill.stage1 { background: var(--c-stage1); } .pill.stage2 { background: var(--c-stage2); } .pill.severe { background: var(--c-severe); }
+.del { background: none; color: var(--muted); min-height: 40px; padding: 0 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { text-align: center; }
+.stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+.seg button { flex: 1; min-height: 38px; background: none; color: var(--muted); border-radius: 9px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 650; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.note { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 18px 0; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--muted); font-size: 11px; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.report-table th, .report-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+@media print {
+  header, nav.tabs, #toast, .no-print, section:not(#view-report) { display: none !important; }
+  body { padding: 0; background: #fff; color: #000; }
+  .card { border: 0; padding: 0; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BP Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header>
+  <h1 id="title">Log</h1>
+  <span class="sub" id="subtitle"></span>
+</header>
+<main>
+  <section id="view-log">
+    <form class="card" id="add-form" autocomplete="off" novalidate>
+      <div class="row">
+        <div class="field"><label for="sys">Systolic</label><input class="big" id="sys" inputmode="numeric" pattern="[0-9]*" placeholder="120"></div>
+        <div class="field"><label for="dia">Diastolic</label><input class="big" id="dia" inputmode="numeric" pattern="[0-9]*" placeholder="80"></div>
+        <div class="field"><label for="pulse">Pulse</label><input class="big" id="pulse" inputmode="numeric" pattern="[0-9]*" placeholder="70"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="when">Time</label><input id="when" type="datetime-local"></div>
+        <div class="field" style="flex:0.6"><label for="arm">Arm</label><select id="arm"><option value="">Not set</option><option>Left</option><option>Right</option></select></div>
+      </div>
+      <div class="field"><label for="note">Note (optional)</label><input id="note" placeholder="e.g. after coffee"></div>
+      <p class="err" id="add-err" hidden></p>
+      <button class="primary" type="submit">Save reading</button>
+    </form>
+    <div class="card">
+      <h2>Recent readings</h2>
+      <ul class="list" id="recent"></ul>
+    </div>
+    <p class="note">BP Log is a diary, not a medical device. It does not diagnose. Follow your doctor's advice. If a reading is above 180/120 and you have symptoms such as chest pain or trouble speaking, call 911.</p>
+  </section>
+
+  <section id="view-trends" hidden>
+    <div class="seg" role="group" aria-label="Range">
+      <button data-days="7" aria-pressed="true">7 days</button>
+      <button data-days="30" aria-pressed="false">30 days</button>
+      <button data-days="90" aria-pressed="false">90 days</button>
+    </div>
+    <div class="card">
+      <h2>Average</h2>
+      <div id="avg"></div>
+    </div>
+    <div class="card">
+      <h2>Systolic and diastolic</h2>
+      <div id="chart"></div>
+    </div>
+  </section>
+
+  <section id="view-report" hidden>
+    <div class="card" id="report"></div>
+    <div class="row no-print">
+      <button class="primary" id="print">Print or save PDF</button>
+    </div>
+    <p class="note no-print">On iPhone, tap Print, then pinch out on the preview to get a PDF you can share.</p>
+  </section>
+
+  <section id="view-settings" hidden>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="note">Readings are stored only on this device. Nothing is sent anywhere.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="ghost" id="export">Export CSV</button>
+        <button class="ghost" id="import-btn">Import CSV</button>
+      </div>
+      <input type="file" id="import" hidden>
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Add 14 days of sample readings</button>
+      <button class="danger" id="clear" style="width:100%">Delete all readings</button>
+    </div>
+    <div class="card">
+      <h2>How to measure</h2>
+      <ol class="note" style="padding-left:18px;margin:0">
+        <li>Sit quietly for 5 minutes with your back supported and feet flat.</li>
+        <li>Rest your arm on a table with the cuff at heart level, on bare skin.</li>
+        <li>No caffeine, exercise or smoking in the 30 minutes before.</li>
+        <li>Take two readings a minute apart and log both.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="log" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Log</button>
+  <button role="tab" data-view="trends" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg>Trends</button>
+  <button role="tab" data-view="report" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Report</button>
+  <button role="tab" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Data</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Core logic: pure functions, no DOM. Works in the browser and in Node tests. */
+(function (root) {
+  'use strict';
+
+  // Categories from the 2017 ACC/AHA adult blood pressure guideline.
+  // The higher of the systolic and diastolic categories wins.
+  const CATEGORIES = [
+    { id: 'normal', label: 'Normal', rank: 0 },
+    { id: 'elevated', label: 'Elevated', rank: 1 },
+    { id: 'stage1', label: 'High, stage 1', rank: 2 },
+    { id: 'stage2', label: 'High, stage 2', rank: 3 },
+    { id: 'severe', label: 'Very high', rank: 4 },
+  ];
+
+  function categoryOf(sys, dia) {
+    let s, d;
+    if (sys > 180) s = 4; else if (sys >= 140) s = 3; else if (sys >= 130) s = 2; else if (sys >= 120) s = 1; else s = 0;
+    if (dia > 120) d = 4; else if (dia >= 90) d = 3; else if (dia >= 80) d = 2; else d = 0;
+    return CATEGORIES[Math.max(s, d)];
+  }
+
+  function validate(r) {
+    const errs = [];
+    const n = (v) => Number.isFinite(v);
+    if (!n(r.sys) || r.sys < 60 || r.sys > 260) errs.push('Systolic should be between 60 and 260.');
+    if (!n(r.dia) || r.dia < 30 || r.dia > 160) errs.push('Diastolic should be between 30 and 160.');
+    if (n(r.sys) && n(r.dia) && r.dia >= r.sys) errs.push('Diastolic should be lower than systolic.');
+    if (r.pulse != null && r.pulse !== '' && (!n(r.pulse) || r.pulse < 25 || r.pulse > 250)) errs.push('Pulse should be between 25 and 250.');
+    if (!n(r.t)) errs.push('Time is missing.');
+    return errs;
+  }
+
+  // Morning = 04:00-11:59, evening = 17:00-23:59, local time. Other readings count only in "all".
+  function partOfDay(t) {
+    const h = new Date(t).getHours();
+    if (h >= 4 && h < 12) return 'morning';
+    if (h >= 17) return 'evening';
+    return 'other';
+  }
+
+  function mean(xs) { return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; }
+
+  function summarize(readings, now, days) {
+    const from = now - days * 86400000;
+    const inRange = readings.filter((r) => r.t >= from && r.t <= now);
+    const group = (rs) => ({
+      count: rs.length,
+      sys: rs.length ? Math.round(mean(rs.map((r) => r.sys))) : null,
+      dia: rs.length ? Math.round(mean(rs.map((r) => r.dia))) : null,
+      pulse: (function () { const p = rs.filter((r) => Number.isFinite(r.pulse)).map((r) => r.pulse); return p.length ? Math.round(mean(p)) : null; })(),
+    });
+    const all = group(inRange);
+    return {
+      days,
+      all,
+      morning: group(inRange.filter((r) => partOfDay(r.t) === 'morning')),
+      evening: group(inRange.filter((r) => partOfDay(r.t) === 'evening')),
+      category: all.count ? categoryOf(all.sys, all.dia) : null,
+      min: inRange.length ? inRange.reduce((a, r) => (r.sys < a.sys ? r : a)) : null,
+      max: inRange.length ? inRange.reduce((a, r) => (r.sys > a.sys ? r : a)) : null,
+    };
+  }
+
+  function csvCell(v) {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function localIso(t) {
+    const d = new Date(t);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  const CSV_HEAD = ['datetime', 'systolic', 'diastolic', 'pulse', 'arm', 'note'];
+
+  function toCsv(readings) {
+    const rows = [CSV_HEAD.join(',')];
+    readings.slice().sort((a, b) => a.t - b.t).forEach((r) => {
+      rows.push([localIso(r.t), r.sys, r.dia, r.pulse ?? '', r.arm || '', r.note || ''].map(csvCell).join(','));
+    });
+    return rows.join('\n') + '\n';
+  }
+
+  function parseCsvLine(line) {
+    const out = []; let cur = ''; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) {
+        if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function fromCsv(text) {
+    const lines = text.replace(/\r\n/g, '\n').split('\n').filter((l) => l.trim() !== '');
+    if (!lines.length || lines[0].trim() !== CSV_HEAD.join(',')) throw new Error('Not a BP Log export.');
+    return lines.slice(1).map((l, i) => {
+      const [dt, sys, dia, pulse, arm, note] = parseCsvLine(l);
+      const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(dt);
+      if (!m) throw new Error('Bad date on row ' + (i + 2));
+      const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+      return { id: 'r' + t + '-' + i, t, sys: +sys, dia: +dia, pulse: pulse === '' ? null : +pulse, arm: arm || '', note: note || '' };
+    });
+  }
+
+  const api = { CATEGORIES, categoryOf, validate, partOfDay, summarize, toCsv, fromCsv, localIso };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BPCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* UI layer. Depends on window.BPCore. */
+(function () {
+  'use strict';
+  const C = window.BPCore;
+  const KEY = 'bplog.readings.v1';
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- storage (localStorage can throw in private mode; keep an in-memory fallback) ----------
+  let memory = [];
+  function load() {
+    try { const s = localStorage.getItem(KEY); memory = s ? JSON.parse(s) : memory; } catch (e) { /* use memory */ }
+    return memory.slice().sort((a, b) => b.t - a.t);
+  }
+  function save(list) {
+    memory = list;
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { toast('Could not save on this device. Readings last until you close the app.'); }
+  }
+
+  // ---------- helpers ----------
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function fmtTime(t) {
+    return new Date(t).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function toLocalInput(t) { return C.localIso(t).replace(' ', 'T'); }
+  function pill(cat) { return '<span class="pill ' + cat.id + '">' + esc(cat.label) + '</span>'; }
+
+  // ---------- navigation ----------
+  const TITLES = { log: 'Log', trends: 'Trends', report: 'Report', settings: 'Data' };
+  let current = 'log';
+  function show(view) {
+    current = view;
+    Object.keys(TITLES).forEach((v) => { $('view-' + v).hidden = v !== view; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    $('title').textContent = TITLES[view];
+    render();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- log view ----------
+  function resetForm() {
+    $('sys').value = ''; $('dia').value = ''; $('pulse').value = ''; $('note').value = '';
+    $('when').value = toLocalInput(Date.now());
+    $('add-err').hidden = true;
+  }
+  $('add-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const num = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
+    const whenVal = $('when').value;
+    const r = {
+      id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6),
+      t: whenVal ? new Date(whenVal).getTime() : Date.now(),
+      sys: num('sys'), dia: num('dia'), pulse: num('pulse'),
+      arm: $('arm').value, note: $('note').value.trim(),
+    };
+    const errs = C.validate(r);
+    if (errs.length) { $('add-err').textContent = errs.join(' '); $('add-err').hidden = false; return; }
+    const list = load(); list.push(r); save(list);
+    const cat = C.categoryOf(r.sys, r.dia);
+    toast('Saved ' + r.sys + '/' + r.dia + ' · ' + cat.label);
+    const keepArm = $('arm').value; resetForm(); $('arm').value = keepArm;
+    render();
+  });
+  // Move to the next box once a plausible number is typed.
+  [['sys', 'dia', 3], ['dia', 'pulse', 2]].forEach(([from, to, len]) => {
+    $(from).addEventListener('input', () => {
+      const v = $(from).value;
+      if (v.length >= len && (from !== 'sys' || v.length === 3)) $(to).focus();
+    });
+  });
+
+  function renderRecent() {
+    const list = load();
+    const ul = $('recent');
+    if (!list.length) { ul.innerHTML = '<li class="empty">No readings yet. Your first one goes above.</li>'; return; }
+    ul.innerHTML = list.slice(0, 20).map((r) => {
+      const cat = C.categoryOf(r.sys, r.dia);
+      const bits = [fmtTime(r.t)];
+      if (r.pulse != null) bits.push('pulse ' + r.pulse);
+      if (r.arm) bits.push(r.arm.toLowerCase() + ' arm');
+      if (r.note) bits.push(esc(r.note));
+      return '<li><span class="bp">' + r.sys + '/' + r.dia + '</span><span class="meta">' + pill(cat) + '<br>' + bits.join(' · ') + '</span>' +
+        '<button class="del" data-id="' + esc(r.id) + '" aria-label="Delete reading">✕</button></li>';
+    }).join('');
+  }
+  $('recent').addEventListener('click', (e) => {
+    const b = e.target.closest('.del'); if (!b) return;
+    const list = load(); const i = list.findIndex((r) => r.id === b.dataset.id);
+    if (i < 0) return;
+    const [gone] = list.splice(i, 1); save(list); render();
+    toast('Deleted ' + gone.sys + '/' + gone.dia);
+  });
+
+  // ---------- trends ----------
+  let range = 7;
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    range = Number(b.dataset.days);
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
+
+  function statBlock(g, label) {
+    return '<div class="stat"><div class="v">' + (g.count ? g.sys + '/' + g.dia : '–') + '</div><div class="k">' + label + (g.count ? ' · ' + g.count : '') + '</div></div>';
+  }
+  function renderTrends() {
+    const list = load(); const s = C.summarize(list, Date.now(), range);
+    $('avg').innerHTML = s.all.count
+      ? '<div class="stats">' + statBlock(s.all, 'All') + statBlock(s.morning, 'Morning') + statBlock(s.evening, 'Evening') + '</div>' +
+        '<p class="note" style="margin:12px 0 0">Average category: ' + pill(s.category) + (s.all.pulse ? ' · pulse ' + s.all.pulse : '') + '</p>'
+      : '<p class="empty">No readings in the last ' + range + ' days.</p>';
+    $('chart').innerHTML = chartSvg(list.filter((r) => r.t >= Date.now() - range * 86400000).sort((a, b) => a.t - b.t), range);
+  }
+
+  function chartSvg(rs, days) {
+    if (rs.length < 2) return '<p class="empty">Log at least two readings to see a chart.</p>';
+    const W = 340, H = 200, L = 30, R = 8, T = 10, B = 22;
+    const t1 = Date.now(), t0 = t1 - days * 86400000;
+    const lo = Math.min(60, ...rs.map((r) => r.dia)) - 5, hi = Math.max(160, ...rs.map((r) => r.sys)) + 5;
+    const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    let g = '';
+    [80, 120, 140].forEach((v) => {
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-dasharray="3 3"/>';
+      g += '<text x="' + (L - 4) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    });
+    const path = (key) => rs.map((r, i) => (i ? 'L' : 'M') + x(r.t).toFixed(1) + ' ' + y(r[key]).toFixed(1)).join(' ');
+    g += '<path d="' + path('sys') + '" fill="none" stroke="var(--c-stage2)" stroke-width="2"/>';
+    g += '<path d="' + path('dia') + '" fill="none" stroke="var(--c-normal)" stroke-width="2"/>';
+    rs.forEach((r) => {
+      g += '<circle cx="' + x(r.t).toFixed(1) + '" cy="' + y(r.sys).toFixed(1) + '" r="2.5" fill="var(--c-stage2)"/>';
+      g += '<circle cx="' + x(r.t).toFixed(1) + '" cy="' + y(r.dia).toFixed(1) + '" r="2.5" fill="var(--c-normal)"/>';
+    });
+    const d0 = new Date(t0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    g += '<text x="' + L + '" y="' + (H - 6) + '">' + d0 + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">Today</text>';
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Blood pressure over ' + days + ' days">' + g + '</svg>' +
+      '<p class="note" style="margin:6px 0 0"><span style="color:var(--c-stage2)">●</span> Systolic &nbsp; <span style="color:var(--c-normal)">●</span> Diastolic &nbsp; Dashed lines at 80, 120 and 140.</p>';
+  }
+
+  // ---------- report ----------
+  function renderReport() {
+    const list = load(); const now = Date.now();
+    const s7 = C.summarize(list, now, 7), s30 = C.summarize(list, now, 30);
+    const row = (name, g) => '<tr><td>' + name + '</td><td>' + (g.count ? g.sys + '/' + g.dia : '–') + '</td><td>' + (g.pulse ?? '–') + '</td><td>' + g.count + '</td></tr>';
+    const recent = list.filter((r) => r.t >= now - 30 * 86400000);
+    $('report').innerHTML =
+      '<h2>Blood pressure summary</h2>' +
+      '<p class="note">Prepared ' + new Date(now).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ' from home readings.</p>' +
+      '<table class="report-table"><thead><tr><th>Average</th><th>BP (mmHg)</th><th>Pulse</th><th>Readings</th></tr></thead><tbody>' +
+      row('Last 7 days', s7.all) + row('7 days, morning', s7.morning) + row('7 days, evening', s7.evening) + row('Last 30 days', s30.all) +
+      '</tbody></table>' +
+      (s30.max ? '<p class="note">30-day highest systolic: ' + s30.max.sys + '/' + s30.max.dia + ' on ' + fmtTime(s30.max.t) + '. Lowest: ' + s30.min.sys + '/' + s30.min.dia + ' on ' + fmtTime(s30.min.t) + '.</p>' : '') +
+      '<h2 style="margin-top:16px">All readings, last 30 days</h2>' +
+      (recent.length
+        ? '<table class="report-table"><thead><tr><th>Time</th><th>BP</th><th>Pulse</th><th>Arm</th></tr></thead><tbody>' +
+          recent.map((r) => '<tr><td>' + fmtTime(r.t) + '</td><td>' + r.sys + '/' + r.dia + '</td><td>' + (r.pulse ?? '') + '</td><td>' + esc(r.arm || '') + '</td></tr>').join('') +
+          '</tbody></table>'
+        : '<p class="empty">No readings in the last 30 days.</p>');
+  }
+  $('print').addEventListener('click', () => window.print());
+
+  // ---------- data ----------
+  async function shareOrDownload(name, text, type) {
+    const file = new File([text], name, { type });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  $('export').addEventListener('click', () => {
+    const list = load(); if (!list.length) { toast('Nothing to export yet.'); return; }
+    shareOrDownload('bp-log-' + C.localIso(Date.now()).slice(0, 10) + '.csv', C.toCsv(list), 'text/csv');
+  });
+  $('import-btn').addEventListener('click', () => $('import').click());
+  $('import').addEventListener('change', async () => {
+    const f = $('import').files[0]; if (!f) return;
+    try {
+      const incoming = C.fromCsv(await f.text());
+      const list = load(); const seen = new Set(list.map((r) => r.t + ':' + r.sys + '/' + r.dia));
+      const fresh = incoming.filter((r) => !seen.has(r.t + ':' + r.sys + '/' + r.dia));
+      save(list.concat(fresh)); render(); toast('Imported ' + fresh.length + ' readings.');
+    } catch (e) { toast(e.message); }
+    $('import').value = '';
+  });
+  $('demo').addEventListener('click', () => {
+    const list = load(); const now = new Date(); let n = 0;
+    for (let d = 13; d >= 0; d--) {
+      [7, 20].forEach((h) => {
+        const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, h, 15).getTime();
+        if (t > Date.now()) return;
+        const base = h === 7 ? 136 : 128; const wobble = ((d * 7 + h) % 11) - 5;
+        list.push({ id: 'demo' + t, t, sys: base + wobble, dia: 84 + (wobble >> 1), pulse: 68 + (wobble % 4), arm: 'Left', note: 'sample' });
+        n++;
+      });
+    }
+    save(list); render(); toast('Added ' + n + ' sample readings, marked "sample".');
+  });
+  $('clear').addEventListener('click', () => {
+    const b = $('clear');
+    if (b.dataset.armed) { save([]); render(); toast('All readings deleted.'); delete b.dataset.armed; b.textContent = 'Delete all readings'; return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to delete everything';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete all readings'; }, 4000);
+  });
+
+  // ---------- render ----------
+  function render() {
+    const n = load().length;
+    $('subtitle').textContent = n ? n + (n === 1 ? ' reading' : ' readings') : '';
+    if (current === 'log') renderRecent();
+    if (current === 'trends') renderTrends();
+    if (current === 'report') renderReport();
+  }
+
+  // Desktop keys: 1-4 switch tabs, Esc clears the form.
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select, textarea')) { if (e.key === 'Escape') resetForm(); return; }
+    const v = { '1': 'log', '2': 'trends', '3': 'report', '4': 'settings' }[e.key]; if (v) show(v);
+  });
+
+  resetForm();
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
