@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a4a1d">
+<title>Pet Records</title>
+<style>
+:root { --bg: #f7f4ef; --card: #ffffff; --ink: #1e1a16; --muted: #6c645b; --line: #e6dfd5; --accent: #7a4a1d; --accent-ink: #fff; --soft: #f3e8da; --bad: #c0392b; --warn: #b26a00; --ok: #2e7d32; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #15120f; --card: #1f1b17; --ink: #f3eee8; --muted: #a89e92; --line: #352f29; --accent: #e0a66b; --accent-ink: #1d130a; --soft: #2d241b; --bad: #f07a6c; --warn: #f0b35a; --ok: #7bc67f; } }
+:root[data-theme="dark"] { --bg: #15120f; --card: #1f1b17; --ink: #f3eee8; --muted: #a89e92; --line: #352f29; --accent: #e0a66b; --accent-ink: #1d130a; --soft: #2d241b; --bad: #f07a6c; --warn: #f0b35a; --ok: #7bc67f; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 120px; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+textarea { min-height: 70px; resize: vertical; }
+.field { margin-bottom: 10px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.small { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.list > li:first-child { border-top: 0; }
+.grow { flex: 1; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: 700; color: var(--accent); flex: none; font-size: 18px; }
+.badge { font-size: 12px; font-weight: 650; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.badge.overdue { background: var(--bad); color: #fff; } .badge.soon { background: var(--warn); color: #fff; } .badge.ok { background: var(--soft); color: var(--ink); } .badge.unknown { border: 1px dashed var(--muted); color: var(--muted); }
+.done-btn { min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 650; font-size: 14px; flex: none; }
+.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.pets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.pets button { flex: none; min-height: 38px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--ink); padding: 0 14px; }
+.pets button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.item-edit { display: grid; grid-template-columns: 1fr 70px 100px; gap: 8px; margin-top: 8px; }
+pre.summary { white-space: pre-wrap; font: 15px/1.5 -apple-system, system-ui, sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 12px; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pet Records">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Due</h1><button class="ghost small" id="remind">Add reminders</button></header>
+<main>
+  <section id="view-due">
+    <div class="card"><ul class="list" id="due"></ul></div>
+    <p class="meta">Intervals start from common schedules. Your vet's advice comes first, so edit them on each pet's page.</p>
+  </section>
+
+  <section id="view-pets" hidden>
+    <div class="pets" id="pet-pick"></div>
+    <div id="pet-detail"></div>
+    <form class="card" id="new-pet" autocomplete="off">
+      <h2>Add a pet</h2>
+      <div class="row">
+        <div class="field"><label for="np-name">Name</label><input id="np-name" placeholder="Biscuit"></div>
+        <div class="field"><label for="np-species">Type</label><select id="np-species"><option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option></select></div>
+      </div>
+      <button class="primary" type="submit">Add pet</button>
+    </form>
+  </section>
+
+  <section id="view-share" hidden>
+    <div class="pets" id="share-pick"></div>
+    <div class="card">
+      <h2>For the pet sitter</h2>
+      <pre class="summary" id="summary"></pre>
+      <button class="primary" id="share">Send to sitter</button>
+    </div>
+    <div class="card">
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load sample pets</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+  </section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="due" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>Due</button>
+  <button role="tab" data-view="pets" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="10" rx="2" ry="2.6"/><ellipse cx="10" cy="6" rx="2" ry="2.6"/><ellipse cx="14" cy="6" rx="2" ry="2.6"/><ellipse cx="18" cy="10" rx="2" ry="2.6"/><path d="M12 11c3 0 6 4 6 6.5 0 2-2 2.5-3 2.5s-2-.7-3-.7-2 .7-3 .7-3-.5-3-2.5C6 15 9 11 12 11z"/></svg>Pets</button>
+  <button role="tab" data-view="share" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>Sitter</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Pet Records core: recurring care schedule, due status, sitter summary, reminders. No DOM. */
+(function (root) {
+  'use strict';
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+
+  // Starting points only. Vets set the real schedule; the user edits every interval.
+  const PRESETS = {
+    dog: [
+      { name: 'Rabies vaccine', every: 12, unit: 'month' },
+      { name: 'DHPP vaccine', every: 12, unit: 'month' },
+      { name: 'Heartworm prevention', every: 1, unit: 'month' },
+      { name: 'Flea and tick prevention', every: 1, unit: 'month' },
+      { name: 'Annual vet check-up', every: 12, unit: 'month' },
+    ],
+    cat: [
+      { name: 'Rabies vaccine', every: 12, unit: 'month' },
+      { name: 'FVRCP vaccine', every: 12, unit: 'month' },
+      { name: 'Flea prevention', every: 1, unit: 'month' },
+      { name: 'Annual vet check-up', every: 12, unit: 'month' },
+    ],
+    other: [{ name: 'Annual vet check-up', every: 12, unit: 'month' }],
+  };
+
+  // Adds months without overflow: Jan 31 + 1 month = Feb 28/29, not Mar 3.
+  function addInterval(dateStr, every, unit) {
+    const d = parse(dateStr);
+    if (unit === 'day') d.setDate(d.getDate() + every);
+    else if (unit === 'week') d.setDate(d.getDate() + every * 7);
+    else {
+      const months = unit === 'year' ? every * 12 : every;
+      const day = d.getDate();
+      d.setDate(1); d.setMonth(d.getMonth() + months);
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, last));
+    }
+    return ymd(d);
+  }
+
+  function nextDue(item) {
+    if (item.due) return item.due; // set explicitly (e.g. a vet's date)
+    if (!item.last) return null;
+    return addInterval(item.last, item.every, item.unit);
+  }
+
+  function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+
+  // status: overdue | soon (within 14 days) | ok | unknown
+  function status(item, today) {
+    const due = nextDue(item);
+    if (!due) return { due: null, days: null, state: 'unknown' };
+    const days = daysBetween(today, due);
+    return { due, days, state: days < 0 ? 'overdue' : days <= 14 ? 'soon' : 'ok' };
+  }
+
+  function markDone(item, dateStr) {
+    const hist = (item.history || []).concat([dateStr]).sort();
+    return Object.assign({}, item, { last: hist[hist.length - 1], history: hist, due: null });
+  }
+
+  function ageText(birth, today) {
+    if (!birth) return '';
+    const b = parse(birth), t = parse(today);
+    let m = (t.getFullYear() - b.getFullYear()) * 12 + (t.getMonth() - b.getMonth());
+    if (t.getDate() < b.getDate()) m--;
+    if (m < 0) return '';
+    if (m < 12) return m + (m === 1 ? ' month' : ' months');
+    const y = Math.floor(m / 12);
+    return y + (y === 1 ? ' year' : ' years');
+  }
+
+  function sitterSummary(pet, items, today) {
+    const lines = [pet.name + (pet.species ? ' (' + pet.species + (pet.breed ? ', ' + pet.breed : '') + ')' : '')];
+    if (pet.birth) lines.push('Age: ' + ageText(pet.birth, today));
+    if (pet.weight) lines.push('Weight: ' + pet.weight);
+    if (pet.food) lines.push('Food: ' + pet.food);
+    if (pet.meds) lines.push('Medicines: ' + pet.meds);
+    if (pet.notes) lines.push('Notes: ' + pet.notes);
+    if (pet.vet) lines.push('Vet: ' + pet.vet);
+    const due = items.map((i) => ({ i, s: status(i, today) })).filter((x) => x.s.due && x.s.days <= 30).sort((a, b) => a.s.days - b.s.days);
+    if (due.length) { lines.push('', 'Due soon:'); due.forEach((x) => lines.push('- ' + x.i.name + ': ' + x.s.due + (x.s.days < 0 ? ' (overdue)' : ''))); }
+    return lines.join('\n');
+  }
+
+  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  // All-day events on each due date with a 9am reminder that morning (floating time).
+  function toIcs(entries) {
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pet Records//EN'];
+    entries.forEach((e) => {
+      const d = e.due.replace(/-/g, ''), next = addInterval(e.due, 1, 'day').replace(/-/g, '');
+      L.push('BEGIN:VEVENT', 'UID:' + e.id + '-' + d + '@petrecords', 'DTSTAMP:' + d + 'T000000Z', 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + next,
+        'SUMMARY:' + icsEscape(e.pet + ': ' + e.name), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(e.pet + ': ' + e.name), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.join('\r\n') + '\r\n';
+  }
+
+  const api = { PRESETS, ymd, addInterval, nextDue, status, markDone, ageText, sitterSummary, toIcs };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.PetCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Pet Records UI. Depends on window.PetCore. */
+(function () {
+  'use strict';
+  const C = window.PetCore;
+  const KEY = 'petrecords.v1';
+  const $ = (id) => document.getElementById(id);
+  let data = { pets: [], items: [] };
+  try { const s = localStorage.getItem(KEY); if (s) data = Object.assign(data, JSON.parse(s)); } catch (e) { /* memory only */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('Could not save on this device.'); } render(); }
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const today = () => C.ymd(new Date());
+  const pet = (id) => data.pets.find((p) => p.id === id);
+  const itemsOf = (id) => data.items.filter((i) => i.pet === id);
+  function fmtDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: y !== new Date().getFullYear() ? 'numeric' : undefined }); }
+  function badge(st) {
+    if (st.state === 'unknown') return '<span class="badge unknown">Set last date</span>';
+    const d = st.days;
+    const txt = d < 0 ? (-d) + (d === -1 ? ' day' : ' days') + ' overdue' : d === 0 ? 'Due today' : d <= 14 ? 'In ' + d + (d === 1 ? ' day' : ' days') : fmtDate(st.due);
+    return '<span class="badge ' + st.state + '">' + txt + '</span>';
+  }
+
+  // ---------- navigation ----------
+  const TITLES = { due: 'Due', pets: 'Pets', share: 'Sitter' };
+  let current = 'due', selected = null;
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('title').textContent = TITLES[v]; $('remind').hidden = v !== 'due'; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- due ----------
+  function renderDue() {
+    const t = today();
+    const rows = data.items.filter((i) => pet(i.pet)).map((i) => ({ i, s: C.status(i, t) }))
+      .sort((a, b) => (a.s.days == null ? 1e9 : a.s.days) - (b.s.days == null ? 1e9 : b.s.days));
+    $('due').innerHTML = rows.length ? rows.map(({ i, s }) => '<li><span class="avatar">' + esc(pet(i.pet).name.charAt(0).toUpperCase()) + '</span><span class="grow"><b>' + esc(i.name) + '</b><br><span class="meta">' + esc(pet(i.pet).name) + (i.last ? ' · last ' + fmtDate(i.last) : '') + '</span><br>' + badge(s) + '</span>' +
+      '<button class="done-btn" data-id="' + i.id + '">Done today</button></li>').join('') : '<li class="empty">Add a pet on the Pets tab to start.</li>';
+  }
+  $('due').addEventListener('click', (e) => {
+    const b = e.target.closest('.done-btn'); if (!b) return;
+    const n = data.items.findIndex((x) => x.id === b.dataset.id); if (n < 0) return;
+    data.items[n] = C.markDone(data.items[n], today());
+    toast('Logged. Next due ' + fmtDate(C.nextDue(data.items[n]))); save();
+  });
+  $('remind').addEventListener('click', async () => {
+    const t = today();
+    const entries = data.items.filter((i) => pet(i.pet)).map((i) => ({ id: i.id, pet: pet(i.pet).name, name: i.name, due: C.nextDue(i) })).filter((e) => e.due && e.due >= t);
+    if (!entries.length) { toast('Nothing scheduled yet.'); return; }
+    const file = new File([C.toIcs(entries)], 'pet-reminders.ics', { type: 'text/calendar' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---------- pets ----------
+  function pickRow(el, onPick) {
+    el.innerHTML = data.pets.map((p) => '<button data-id="' + p.id + '" aria-pressed="' + (p.id === selected) + '">' + esc(p.name) + '</button>').join('');
+    el.onclick = (e) => { const b = e.target.closest('button'); if (b) { selected = b.dataset.id; onPick(); } };
+  }
+  function renderPets() {
+    if (!pet(selected)) selected = data.pets[0] ? data.pets[0].id : null;
+    pickRow($('pet-pick'), render);
+    const p = pet(selected);
+    if (!p) { $('pet-detail').innerHTML = ''; return; }
+    const its = itemsOf(p.id);
+    const t = today();
+    $('pet-detail').innerHTML =
+      '<form class="card" id="pet-form" autocomplete="off"><h2>' + esc(p.name) + (p.birth ? ' <span class="meta">· ' + esc(C.ageText(p.birth, t)) + '</span>' : '') + '</h2>' +
+      '<div class="row"><div class="field"><label>Breed</label><input name="breed" value="' + esc(p.breed) + '"></div><div class="field"><label>Birthday</label><input name="birth" type="date" value="' + esc(p.birth) + '"></div></div>' +
+      '<div class="row"><div class="field"><label>Weight</label><input name="weight" placeholder="e.g. 24 lb" value="' + esc(p.weight) + '"></div><div class="field"><label>Vet</label><input name="vet" placeholder="Name and phone" value="' + esc(p.vet) + '"></div></div>' +
+      '<div class="field"><label>Food</label><input name="food" value="' + esc(p.food) + '"></div>' +
+      '<div class="field"><label>Medicines</label><input name="meds" value="' + esc(p.meds) + '"></div>' +
+      '<div class="field"><label>Notes for the sitter</label><textarea name="notes">' + esc(p.notes) + '</textarea></div>' +
+      '<div class="row"><button class="ghost" type="submit">Save details</button><button class="ghost" type="button" id="del-pet" style="flex:0 0 auto;color:var(--bad)">Remove pet</button></div></form>' +
+      '<div class="card"><h2>Care schedule</h2><ul class="list" id="items">' +
+      (its.length ? its.map((i) => '<li style="display:block"><div style="display:flex;gap:10px;align-items:center"><b class="grow">' + esc(i.name) + '</b>' + badge(C.status(i, t)) + '<button class="del" data-del="' + i.id + '" aria-label="Remove">✕</button></div>' +
+        '<div class="item-edit" data-id="' + i.id + '"><input type="date" data-f="last" value="' + esc(i.last || '') + '" aria-label="Last done"><input inputmode="numeric" data-f="every" value="' + esc(i.every) + '" aria-label="Every"><select data-f="unit" aria-label="Unit">' +
+        ['day', 'week', 'month', 'year'].map((u) => '<option value="' + u + '"' + (i.unit === u ? ' selected' : '') + '>' + u + 's</option>').join('') + '</select></div>' +
+        '<div class="meta" style="margin-top:4px">Last done · repeat every</div></li>').join('') : '<li class="empty">No care items.</li>') +
+      '</ul><div class="row" style="margin-top:10px"><input id="new-item" placeholder="Add an item, e.g. Nail trim"><button class="ghost" id="add-item" style="flex:0 0 auto">Add</button></div></div>';
+    $('pet-form').onsubmit = (e) => {
+      e.preventDefault(); const f = new FormData(e.target);
+      ['breed', 'birth', 'weight', 'vet', 'food', 'meds', 'notes'].forEach((k) => { p[k] = String(f.get(k) || '').trim(); });
+      toast('Saved'); save();
+    };
+    $('del-pet').onclick = (e) => {
+      const b = e.target;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Remove pet'; }, 4000); return; }
+      data.pets = data.pets.filter((x) => x.id !== p.id); data.items = data.items.filter((i) => i.pet !== p.id); selected = null; save();
+    };
+    $('items').onchange = (e) => {
+      const row = e.target.closest('.item-edit'); if (!row) return;
+      const it = data.items.find((x) => x.id === row.dataset.id), k = e.target.dataset.f;
+      if (k === 'every') { const n = parseInt(e.target.value, 10); if (!(n > 0)) { toast('Enter a whole number.'); return; } it.every = n; }
+      else it[k] = e.target.value || null;
+      it.due = null; save();
+    };
+    $('items').onclick = (e) => { const b = e.target.closest('[data-del]'); if (!b) return; data.items = data.items.filter((x) => x.id !== b.dataset.del); save(); };
+    $('add-item').onclick = () => { const n = $('new-item').value.trim(); if (!n) return; data.items.push({ id: uid(), pet: p.id, name: n, every: 1, unit: 'month', last: null, history: [] }); save(); };
+  }
+  $('new-pet').addEventListener('submit', (e) => {
+    e.preventDefault(); const name = $('np-name').value.trim(); if (!name) { $('np-name').focus(); return; }
+    const sp = $('np-species').value, id = uid();
+    data.pets.push({ id, name, species: sp === 'other' ? '' : sp.charAt(0).toUpperCase() + sp.slice(1) });
+    C.PRESETS[sp].forEach((x) => data.items.push({ id: uid(), pet: id, name: x.name, every: x.every, unit: x.unit, last: null, history: [] }));
+    selected = id; $('np-name').value = ''; toast('Added ' + name + '. Set the last date for each item.'); save();
+  });
+
+  // ---------- sitter ----------
+  function renderShare() {
+    if (!pet(selected)) selected = data.pets[0] ? data.pets[0].id : null;
+    pickRow($('share-pick'), render);
+    const p = pet(selected);
+    $('summary').textContent = p ? C.sitterSummary(p, itemsOf(p.id), today()) : 'Add a pet first.';
+  }
+  $('share').addEventListener('click', async () => {
+    const text = $('summary').textContent; if (!pet(selected)) return;
+    try { if (navigator.share) { await navigator.share({ title: pet(selected).name, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message.'); } catch (e) { toast('Sharing is not available here.'); }
+  });
+  $('demo').addEventListener('click', () => {
+    const t = today(), back = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return C.ymd(d); };
+    const a = uid(), b = uid();
+    data.pets.push({ id: a, name: 'Biscuit', species: 'Dog', breed: 'Beagle mix', birth: '2019-04-12', weight: '27 lb', vet: 'Oak Street Vet, 555-0142', food: '1 cup dry food, 7am and 6pm', meds: 'None', notes: 'Pulls on the lead near squirrels. Loves the blue ball.' });
+    data.pets.push({ id: b, name: 'Miso', species: 'Cat', breed: 'Domestic shorthair', birth: '2022-08-01', weight: '10 lb', vet: 'Oak Street Vet, 555-0142', food: 'Half a can wet food, morning and night', meds: '', notes: 'Hides under the bed with visitors. Leave her be.' });
+    [[a, 'Rabies vaccine', 12, 'month', back(340)], [a, 'Heartworm prevention', 1, 'month', back(33)], [a, 'Flea and tick prevention', 1, 'month', back(20)], [a, 'Annual vet check-up', 12, 'month', back(200)],
+      [b, 'FVRCP vaccine', 12, 'month', back(300)], [b, 'Flea prevention', 1, 'month', back(27)], [b, 'Nail trim', 3, 'week', null]]
+      .forEach(([p, name, every, unit, last]) => data.items.push({ id: uid(), pet: p, name, every, unit, last, history: last ? [last] : [] }));
+    selected = a; toast('Sample pets loaded (example data).'); save(); void t;
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { data = { pets: [], items: [] }; delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); save(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+
+  function render() { ({ due: renderDue, pets: renderPets, share: renderShare })[current](); }
+  render();
+  if (!data.pets.length) show('pets');
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
