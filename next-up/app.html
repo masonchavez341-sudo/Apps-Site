@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8520f">
+<title>Next Up</title>
+<style>
+:root { --bg: #faf6f2; --card: #ffffff; --ink: #20160f; --muted: #6d6058; --line: #ece2d9; --accent: #b8520f; --accent-ink: #fff; --soft: #f6e6d8; --ok: #2f7a4f; --warn: #b3261e; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16110d; --card: #211a14; --ink: #f7efe8; --muted: #b5a698; --line: #3a2e24; --accent: #ffa45c; --accent-ink: #2b1405; --soft: #36281c; --ok: #7fd3a0; --warn: #f2867d; } }
+:root[data-theme="dark"] { --bg: #16110d; --card: #211a14; --ink: #f7efe8; --muted: #b5a698; --line: #3a2e24; --accent: #ffa45c; --accent-ink: #2b1405; --soft: #36281c; --ok: #7fd3a0; --warn: #f2867d; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+input { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.meta { color: var(--muted); font-size: 13px; }
+.now { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.now .label { font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.now .task { font-size: 26px; font-weight: 750; line-height: 1.2; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.now .sub { opacity: .85; font-size: 14px; }
+.now .timer { font-size: 56px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1; margin: 14px 0 8px; }
+.now .bar { height: 8px; background: rgba(255,255,255,.3); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+.now .bar i { display: block; height: 100%; background: currentColor; }
+.now .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.now .btns button { flex: 1 1 auto; min-height: 44px; background: rgba(255,255,255,.18); color: inherit; font-weight: 650; }
+.now .btns button.solid { background: var(--accent-ink); color: var(--accent); }
+.now.idle { background: var(--card); color: var(--ink); border-color: var(--line); }
+.add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+ul.list { list-style: none; margin: 0; padding: 0; }
+ul.list li { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+ul.list li:first-child { border-top: 0; }
+.grow { flex: 1; overflow-wrap: anywhere; }
+.time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.icon { background: none; color: var(--muted); min-height: 40px; min-width: 40px; padding: 0; border-radius: 10px; display: grid; place-items: center; }
+.icon svg { width: 20px; height: 20px; }
+.pill { background: var(--soft); color: var(--ink); min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 99px; }
+.tag { font-size: 11px; font-weight: 650; color: var(--accent); background: var(--soft); border-radius: 99px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
+.donelist li .grow { color: var(--muted); text-decoration: line-through; }
+.note { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 12px; }
+.step { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.step:first-of-type { border-top: 0; }
+.box { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; }
+.step.on .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+.step.on .grow { color: var(--muted); }
+.box svg { width: 16px; height: 16px; }
+.prog { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin: -4px 0 8px; }
+.prog i { display: block; height: 100%; background: var(--ok); }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+nav.tabs .badge { position: absolute; top: 6px; left: calc(50% + 8px); background: var(--accent); color: var(--accent-ink); font-size: 11px; border-radius: 99px; padding: 0 6px; font-weight: 700; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Next Up">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Today</h1><span class="meta" id="sub"></span></header>
+<main>
+  <section id="view-today">
+    <div class="card now" id="now"></div>
+    <div class="card">
+      <h2>Up next <small id="eta"></small></h2>
+      <div id="toolong"></div>
+      <ul class="list" id="queue"></ul>
+      <div class="add" style="margin-top:10px"><input id="t-add" placeholder="Add a task, like: email Sam 10m" enterkeyhint="done" aria-label="New task for today"><button class="primary" id="t-add-btn">Add</button></div>
+    </div>
+    <div class="card" id="done-card"><h2>Done today <small id="done-n"></small></h2><ul class="list donelist" id="done"></ul></div>
+  </section>
+
+  <section id="view-inbox" hidden>
+    <div class="card">
+      <h2>Brain dump <small>get it out of your head</small></h2>
+      <div class="add"><input id="i-add" placeholder="Anything on your mind" enterkeyhint="done" aria-label="New inbox item"><button class="primary" id="i-add-btn">Add</button></div>
+    </div>
+    <div class="card"><ul class="list" id="inbox"></ul></div>
+    <p class="meta">Move a few items to Today when you are ready. The rest can wait here without nagging you.</p>
+  </section>
+
+  <section id="view-routines" hidden>
+    <div id="routines"></div>
+    <div class="card">
+      <h2>Settings</h2>
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load sample data</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+    <p class="meta">Next Up is a planner, not a medical device or treatment. Everything stays on this device.</p>
+  </section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+  <button role="tab" data-view="inbox" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg>Inbox<span class="badge" id="badge" hidden></span></button>
+  <button role="tab" data-view="routines" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 13l2 2 3-3"/><path d="M12 7h8M12 14h8M12 20h8"/></svg>Routines</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Next Up core: a short day list, one task at a time, timeboxes, finish-time estimates, daily routines. No DOM. */
+(function (root) {
+  'use strict';
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
+  const clock = (mins) => { const x = ((Math.round(mins) % 1440) + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };
+
+  // task: { id, title, est (minutes), day ('YYYY-MM-DD' or null for the inbox), done (date or null), order, carried }
+  // Unfinished tasks from earlier days move to today, marked as carried over.
+  function rollover(tasks, today) {
+    let changed = 0;
+    tasks.forEach((t) => { if (!t.done && t.day && t.day < today) { t.day = today; t.carried = true; changed++; } });
+    return changed;
+  }
+  const byOrder = (a, b) => (a.order || 0) - (b.order || 0);
+  function todayList(tasks, today) { return tasks.filter((t) => t.day === today && !t.done).sort(byOrder); }
+  function doneToday(tasks, today) { return tasks.filter((t) => t.done === today); }
+  function inbox(tasks) { return tasks.filter((t) => !t.day && !t.done).sort(byOrder); }
+
+  // If you start now and go in order, when does each task end? Adds a short break between tasks.
+  function schedule(list, nowMins, breakMins) {
+    let t = nowMins; const b = breakMins == null ? 5 : breakMins;
+    return list.map((x, i) => { const start = t + (i ? b : 0); t = start + (x.est || 15); return { id: x.id, start: clock(start), end: clock(t), endMins: t }; });
+  }
+  function totalMinutes(list) { return list.reduce((a, x) => a + (x.est || 15), 0); }
+
+  // timer: { id, startMs, mins, pausedMs (remaining ms when paused) }
+  function remaining(timer, nowMs) {
+    if (!timer) return null;
+    const ms = timer.pausedMs != null ? timer.pausedMs : timer.startMs + timer.mins * 60000 - nowMs;
+    return Math.max(0, ms);
+  }
+  const mmss = (ms) => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + pad(s % 60); };
+
+  // routine: { id, name, steps: [{ id, text }] }; checks: { 'YYYY-MM-DD': { stepId: 1 } }
+  function routineProgress(r, checks, day) { const c = checks[day] || {}; const n = r.steps.filter((s) => c[s.id]).length; return { done: n, total: r.steps.length }; }
+
+  // "Call dentist 10m" or "laundry 1h" -> { title, est }. Defaults to 15 minutes.
+  function quick(text) {
+    const s = String(text || '').trim();
+    const m = /\s+(\d{1,3})\s*(m|min|mins|minutes|h|hr|hrs|hour|hours)$/i.exec(s);
+    if (!m) return { title: s, est: 15 };
+    const n = +m[1], est = /^h/i.test(m[2]) ? n * 60 : n;
+    return { title: s.slice(0, m.index).trim(), est: Math.min(Math.max(est, 1), 480) };
+  }
+
+  const api = { ymd, addDays, clock, rollover, todayList, doneToday, inbox, schedule, totalMinutes, remaining, mmss, routineProgress, quick };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.NextCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Next Up UI. Depends on window.NextCore. */
+(function () {
+  'use strict';
+  const C = window.NextCore;
+  const KEY = 'nextup.v1';
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const step = (text) => ({ id: uid(), text });
+  const DEFAULT_ROUTINES = () => [
+    { id: uid(), name: 'Morning', steps: ['Water and medicines', 'Get dressed', 'Breakfast', 'Keys, wallet, phone'].map(step) },
+    { id: uid(), name: 'Evening', steps: ['Phone on charger', 'Set out clothes', 'Check tomorrow', 'Lights out'].map(step) },
+  ];
+  let d = { tasks: [], timer: null, routines: DEFAULT_ROUTINES(), checks: {} };
+  try { const s = localStorage.getItem(KEY); if (s) d = Object.assign(d, JSON.parse(s)); } catch (e) { /* memory only */ }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Could not save on this device.'); } }
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2400); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const today = () => C.ymd(new Date());
+  const nowMins = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  function hm(t) { const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  const dur = (m) => (m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + 'm');
+  const SVG = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  const I = { up: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>'), later: SVG('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>'), x: SVG('<path d="M6 6l12 12M18 6L6 18"/>'), undo: SVG('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), check: SVG('<path d="M5 12l5 5 9-10"/>') };
+
+  if (C.rollover(d.tasks, today())) persist();
+
+  const TITLES = { today: 'Today', inbox: 'Inbox', routines: 'Routines' };
+  let current = 'today';
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('title').textContent = TITLES[v]; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+  const nextOrder = () => d.tasks.reduce((a, t) => Math.max(a, t.order || 0), 0) + 1;
+  function addTask(text, day) { const q = C.quick(text); if (!q.title) return false; d.tasks.push({ id: uid(), title: q.title, est: q.est, day, done: null, order: nextOrder() }); persist(); return true; }
+
+  // ---------- today ----------
+  let ticker = null, rang = false;
+  function renderNow() {
+    const t = today(), list = C.todayList(d.tasks, t), top = list[0], el = $('now');
+    if (!top) {
+      el.className = 'card now idle';
+      el.innerHTML = '<div class="label meta">Now</div><div class="task" style="font-size:20px">' + (C.doneToday(d.tasks, t).length ? 'All clear. Nice work.' : 'Nothing planned yet.') + '</div><div class="meta">Add one small thing below, or pull something from your inbox.</div>';
+      return;
+    }
+    const tm = d.timer && d.timer.id === top.id ? d.timer : null, rem = C.remaining(tm, Date.now());
+    el.className = 'card now';
+    let h = '<div class="label">Now</div><div class="task">' + esc(top.title) + '</div><div class="sub">About ' + dur(top.est) + (top.carried ? ' · carried over' : '') + '</div>';
+    if (tm) {
+      const total = tm.mins * 60000, f = total ? 1 - rem / total : 1;
+      h += '<div class="timer" id="clock">' + (rem > 0 ? C.mmss(rem) : '0:00') + '</div><div class="bar"><i style="width:' + (f * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="sub">' + (rem > 0 ? (tm.pausedMs != null ? 'Paused' : 'Ends at ' + new Date(tm.startMs + total).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) : 'Time is up. Done, or another round?') + '</div>' +
+        '<div class="btns"><button class="solid" data-a="done">Done</button>' + (rem > 0 ? '<button data-a="pause">' + (tm.pausedMs != null ? 'Resume' : 'Pause') + '</button>' : '<button data-a="t5">+5 min</button>') + '<button data-a="stop">Stop timer</button></div>';
+    } else {
+      h += '<div class="btns"><button class="solid" data-a="t' + Math.min(top.est, 120) + '">Start ' + dur(Math.min(top.est, 120)) + '</button><button data-a="t5">Just 5 min</button><button data-a="done">Done</button><button data-a="skip">Not now</button></div>';
+    }
+    el.innerHTML = h;
+  }
+  function renderToday() {
+    const t = today(), list = C.todayList(d.tasks, t), done = C.doneToday(d.tasks, t);
+    $('sub').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    renderNow();
+    const sch = C.schedule(list, nowMins(), 5), rest = list.slice(1);
+    $('eta').textContent = list.length ? 'done by about ' + hm(sch[sch.length - 1].end) : '';
+    $('toolong').innerHTML = list.length > 5 ? '<p class="note">That is a lot for one day. Pick the 3 that matter most and move the rest to the inbox.</p>' : '';
+    $('queue').innerHTML = rest.length ? rest.map((x, i) => '<li data-id="' + x.id + '"><span class="grow">' + esc(x.title) + (x.carried ? '<span class="tag">carried</span>' : '') + '<br><span class="time">' + dur(x.est) + ' · until ' + hm(sch[i + 1].end) + '</span></span><button class="icon" data-a="top" aria-label="Do this next">' + I.up + '</button><button class="icon" data-a="later" aria-label="Move to inbox">' + I.later + '</button></li>').join('') : '<li class="meta">' + (list.length ? 'Just the one thing. Good.' : 'Nothing queued.') + '</li>';
+    $('done-card').hidden = !done.length; $('done-n').textContent = done.length;
+    $('done').innerHTML = done.map((x) => '<li data-id="' + x.id + '"><span class="grow">' + esc(x.title) + '</span><button class="icon" data-a="undo" aria-label="Not done">' + I.undo + '</button></li>').join('');
+    clearInterval(ticker);
+    if (d.timer && current === 'today') ticker = setInterval(tick, 1000);
+  }
+  function tick() {
+    const top = C.todayList(d.tasks, today())[0];
+    if (!d.timer || !top || d.timer.id !== top.id) { clearInterval(ticker); return; }
+    const rem = C.remaining(d.timer, Date.now());
+    if (rem <= 0) { if (!rang) { rang = true; try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ } toast('Time is up'); } renderNow(); clearInterval(ticker); return; }
+    const c = $('clock'); if (c) c.textContent = C.mmss(rem); else renderNow();
+  }
+  function startTimer(id, mins) { d.timer = { id, startMs: Date.now(), mins }; rang = false; persist(); renderToday(); }
+  $('now').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const a = b.dataset.a, top = C.todayList(d.tasks, today())[0]; if (!top) return;
+    if (a[0] === 't' && /^t\d+$/.test(a)) {
+      const mins = +a.slice(1);
+      if (d.timer && d.timer.id === top.id && C.remaining(d.timer, Date.now()) <= 0) { startTimer(top.id, mins); return; }
+      startTimer(top.id, mins); return;
+    }
+    if (a === 'done') { top.done = today(); d.timer = null; persist(); toast('Done: ' + top.title); renderToday(); return; }
+    if (a === 'skip') { top.order = nextOrder(); persist(); renderToday(); return; }
+    if (a === 'stop') { d.timer = null; persist(); renderToday(); return; }
+    if (a === 'pause') { const tm = d.timer; if (tm.pausedMs != null) { tm.startMs = Date.now() - (tm.mins * 60000 - tm.pausedMs); delete tm.pausedMs; } else tm.pausedMs = C.remaining(tm, Date.now()); persist(); renderToday(); }
+  });
+  $('queue').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const t = d.tasks.find((x) => x.id === b.closest('li').dataset.id); if (!t) return;
+    if (b.dataset.a === 'top') { const first = C.todayList(d.tasks, today())[0]; t.order = (first.order || 0) - 1; if (d.timer) d.timer = null; }
+    if (b.dataset.a === 'later') { t.day = null; t.carried = false; toast('Moved to inbox'); }
+    persist(); renderToday();
+  });
+  $('done').addEventListener('click', (e) => { const b = e.target.closest('button[data-a=undo]'); if (!b) return; const t = d.tasks.find((x) => x.id === b.closest('li').dataset.id); if (t) { t.done = null; t.day = today(); persist(); renderToday(); } });
+  function bindAdd(input, btn, day) {
+    const go = () => { if (addTask($(input).value, day())) { $(input).value = ''; render(); $(input).focus(); } };
+    $(btn).addEventListener('click', go); $(input).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  }
+  bindAdd('t-add', 't-add-btn', () => today());
+  bindAdd('i-add', 'i-add-btn', () => null);
+
+  // ---------- inbox ----------
+  function renderInbox() {
+    const list = C.inbox(d.tasks);
+    $('inbox').innerHTML = list.length ? list.map((x) => '<li data-id="' + x.id + '"><span class="grow">' + esc(x.title) + '<br><span class="time">' + dur(x.est) + '</span></span><button class="pill" data-a="today">Today</button><button class="icon" data-a="del" aria-label="Delete">' + I.x + '</button></li>').join('') : '<li class="meta">Empty. Your head is clear.</li>';
+  }
+  $('inbox').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return; const li = b.closest('li'), t = d.tasks.find((x) => x.id === li.dataset.id); if (!t) return;
+    if (b.dataset.a === 'today') { t.day = today(); t.order = nextOrder(); toast('Added to today'); }
+    if (b.dataset.a === 'del') { if (!b.dataset.armed) { b.dataset.armed = '1'; b.style.color = 'var(--warn)'; b.setAttribute('aria-label', 'Tap again to delete'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.style.color = ''; } }, 3000); return; } d.tasks = d.tasks.filter((x) => x.id !== t.id); }
+    persist(); render();
+  });
+
+  // ---------- routines ----------
+  function renderRoutines() {
+    const t = today(), c = d.checks[t] || {};
+    $('routines').innerHTML = d.routines.map((r) => {
+      const p = C.routineProgress(r, d.checks, t);
+      return '<div class="card" data-r="' + r.id + '"><h2>' + esc(r.name) + ' <small>' + p.done + ' of ' + p.total + '</small></h2><div class="prog"><i style="width:' + (p.total ? p.done / p.total * 100 : 0) + '%"></i></div>' +
+        r.steps.map((s) => '<div class="step' + (c[s.id] ? ' on' : '') + '" data-s="' + s.id + '"><span class="box">' + (c[s.id] ? I.check : '') + '</span><span class="grow">' + esc(s.text) + '</span><button class="icon" data-a="rm" aria-label="Remove step">' + I.x + '</button></div>').join('') +
+        '<div class="add" style="margin-top:10px"><input placeholder="Add a step" aria-label="New step for ' + esc(r.name) + '"><button class="ghost" data-a="add">Add</button></div></div>';
+    }).join('');
+  }
+  $('routines').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-r]'); if (!card) return; const r = d.routines.find((x) => x.id === card.dataset.r), t = today();
+    const b = e.target.closest('button[data-a]');
+    if (b && b.dataset.a === 'add') { const inp = card.querySelector('input'), v = inp.value.trim(); if (!v) return; r.steps.push(step(v)); persist(); renderRoutines(); return; }
+    if (b && b.dataset.a === 'rm') { if (!b.dataset.armed) { b.dataset.armed = '1'; b.style.color = 'var(--warn)'; toast('Tap ✕ again to remove this step'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.style.color = ''; } }, 3000); return; } const sid = b.closest('[data-s]').dataset.s; r.steps = r.steps.filter((s) => s.id !== sid); persist(); renderRoutines(); return; }
+    const st = e.target.closest('[data-s]'); if (!st) return;
+    d.checks[t] = d.checks[t] || {}; if (d.checks[t][st.dataset.s]) delete d.checks[t][st.dataset.s]; else d.checks[t][st.dataset.s] = 1;
+    const p = C.routineProgress(r, d.checks, t); if (p.done === p.total && p.total) toast(r.name + ' routine done');
+    persist(); renderRoutines();
+  });
+  $('routines').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.closest('[data-r]').querySelector('button[data-a=add]').click(); } });
+  $('demo').addEventListener('click', () => {
+    const t = today(); d.timer = null; d.tasks = []; let o = 1;
+    [['Reply to Sam about Friday', 10, t], ['Pay electric bill', 5, t], ['Draft project outline', 45, t], ['Laundry', 30, t], ['Book dentist', 10, null], ['Return library books', 20, null], ['Plan birthday gift', 30, null]].forEach(([title, est, day]) => d.tasks.push({ id: uid(), title, est, day, done: null, order: o++ }));
+    d.tasks.push({ id: uid(), title: 'Take out recycling', est: 5, day: t, done: t, order: o++ });
+    d.tasks[3].carried = true;
+    persist(); toast('Sample data loaded (made-up tasks).'); show('today');
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { d = { tasks: [], timer: null, routines: DEFAULT_ROUTINES(), checks: {} }; persist(); delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); render(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (C.rollover(d.tasks, today())) persist(); render(); } });
+
+  function render() {
+    const n = C.inbox(d.tasks).length; $('badge').hidden = !n; $('badge').textContent = n;
+    if (current !== 'today') { clearInterval(ticker); $('sub').textContent = ''; }
+    ({ today: renderToday, inbox: renderInbox, routines: renderRoutines })[current]();
+  }
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
