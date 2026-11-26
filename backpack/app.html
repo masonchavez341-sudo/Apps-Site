@@ -46,7 +46,7 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; paddin
 .check { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 2px solid var(--line); background: transparent; padding: 0; display: grid; place-items: center; color: #fff; }
 .check.on { background: var(--ok); border-color: var(--ok); }
 .check svg { width: 20px; height: 20px; }
-.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.del { background: none; color: var(--muted); min-height: 44px; min-width: 44px; padding: 0 8px; }
 .done .grow { opacity: .5; text-decoration: line-through; }
 .review { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
 .review.off { opacity: .45; }
@@ -328,6 +328,7 @@ nav.tabs svg { width: 24px; height: 24px; }
 
   // ---------- upcoming ----------
   function renderUpcoming() {
+    $('export-all').hidden = !visible().some((i) => i.date && !i.done);
     const f = $('kid-filter');
     f.innerHTML = data.kids.length ? '<button data-k="" aria-pressed="' + (!filter) + '">Everyone</button>' + data.kids.map((k) => '<button data-k="' + k.id + '" aria-pressed="' + (filter === k.id) + '">' + esc(k.name) + '</button>').join('') : '';
     const items = visible().sort((a, b) => ((a.date || '9999') + (a.start || '99')).localeCompare((b.date || '9999') + (b.start || '99')));
@@ -402,7 +403,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
   });
   function renderKids() {
-    $('kids').innerHTML = data.kids.length ? data.kids.map((k) => '<li><span class="grow"><span class="tag" style="background:' + k.color + '">' + esc(k.name) + '</span></span><button class="del" data-id="' + k.id + '" aria-label="Remove">✕</button></li>').join('') : '<li class="empty">Add each child to colour-code their events.</li>';
+    $('kids').innerHTML = data.kids.length ? data.kids.map((k) => '<li><span class="grow"><span class="tag" style="background:' + k.color + '">' + esc(k.name) + '</span></span><button class="del" data-id="' + k.id + '" aria-label="Remove">✕</button></li>').join('') : '<li class="empty">Add each child to color-code their events.</li>';
   }
 
   function render() {

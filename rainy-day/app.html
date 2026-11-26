@@ -34,7 +34,8 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; paddin
 .jar span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 750; font-size: 18px; color: var(--ink); mix-blend-mode: normal; }
 .bal { font-size: 36px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
-.add input { font-size: 20px; font-variant-numeric: tabular-nums; }
+.add button { padding: 0 14px; }
+.add input { font-size: 18px; padding: 10px; font-variant-numeric: tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chips button { min-height: 38px; background: var(--soft); color: var(--ink); font-size: 15px; padding: 0 14px; border-radius: 99px; }
 ul.list { list-style: none; margin: 0; padding: 0; }
@@ -43,7 +44,7 @@ ul.list li:first-child { border-top: 0; }
 .grow { flex: 1; }
 .amt { font-weight: 650; font-variant-numeric: tabular-nums; }
 .amt.out { color: var(--warn); }
-.del { background: none; color: var(--muted); min-height: 36px; padding: 0 8px; font-size: 14px; }
+.del { background: none; color: var(--muted); min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 14px; }
 .del[data-armed] { color: var(--warn); font-weight: 650; }
 .ms { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
 .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; flex: none; }
@@ -82,7 +83,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       <div><div class="bal" id="bal">$0</div><div class="meta" id="of"></div><p id="cover" style="margin:8px 0 0"></p></div></div></div>
     <div class="card">
       <h2>Log money</h2>
-      <div class="add"><input id="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="primary" id="in">Saved</button><button class="ghost" id="out">Used</button></div>
+      <div class="add"><input id="amt" inputmode="decimal" placeholder="$" aria-label="Amount"><button class="primary" id="in">Saved</button><button class="ghost" id="out">Used</button></div>
       <div class="chips" id="chips"></div>
       <p class="meta" style="margin-top:10px">Move the money at your bank, then log it here.</p>
     </div>
@@ -103,14 +104,14 @@ nav.tabs svg { width: 24px; height: 24px; }
     <div class="card">
       <h2>Your goal</h2>
       <label>Months of essentials to cover</label>
-      <div class="seg" id="months"><button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button><button data-m="6">6</button><button data-m="0">Own amount</button></div>
+      <div class="seg" id="months"><button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button><button data-m="6">6</button><button data-m="0">Other</button></div>
       <div id="custom-wrap"><label for="custom">Goal amount</label><input id="custom" inputmode="decimal"></div>
       <p class="meta" style="margin-top:10px" id="goal-line"></p>
     </div>
     <div class="card">
       <h2>Savings plan</h2>
       <div class="row2"><div><label for="each">Amount</label><input id="each" inputmode="decimal" placeholder="25"></div>
-        <div><label for="freq">How often</label><select id="freq"><option value="week">Every week</option><option value="twoweeks">Every two weeks</option><option value="month">Every month</option></select></div></div>
+        <div><label for="freq">How often</label><select id="freq"><option value="week">Weekly</option><option value="twoweeks">Every 2 weeks</option><option value="month">Monthly</option></select></div></div>
       <label for="sym">Currency</label><select id="sym"><option value="$">$</option><option value="£">£</option><option value="€">€</option></select>
       <p class="meta" style="margin-top:10px">A small amount every payday adds up. Setting up an automatic transfer at your bank to a separate savings account makes it easier to keep going.</p>
     </div>
@@ -221,7 +222,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     const bal = C.balance(d.moves), per = C.monthly(d.plan.expenses), goal = C.goal(d.plan);
     const f = goal > 0 ? Math.max(0, Math.min(1, bal / goal)) : 0;
     $('fill').style.height = (f * 100) + '%'; $('pct').textContent = goal > 0 ? Math.floor(f * 100) + '%' : '';
-    $('bal').textContent = m(bal, true);
+    $('bal').textContent = m(bal, true); $('amt').placeholder = d.sym;
     $('of').textContent = goal > 0 ? 'of ' + m(goal, true) + ' goal' : 'Set a goal under Plan';
     const days = C.coverDays(bal, per);
     $('cover').textContent = per > 0 ? (days > 0 ? 'Covers about ' + C.coverText(days) + ' of essential costs.' : 'Every bit counts. Start with what you can.') : 'Add your essential costs under Plan to see how long this would last.';

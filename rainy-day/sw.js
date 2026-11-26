@@ -1,5 +1,5 @@
 // App shell: network first, cached copy when offline. Cache name changes with each build.
-const CACHE = 'rainyday-de921c82dd';
+const CACHE = 'rainyday-c439bab48b';
 const SHELL = ['app.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

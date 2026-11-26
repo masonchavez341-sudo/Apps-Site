@@ -29,7 +29,7 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; paddin
 .meta { color: var(--muted); font-size: 13px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .win { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 8px; margin: 6px 0 10px; }
-.win b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.win b { display: block; font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .win .arrow { color: var(--muted); font-size: 13px; }
 .hero { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .hero .meta { color: inherit; opacity: .8; }
@@ -82,9 +82,9 @@ nav.tabs svg { width: 24px; height: 24px; }
     <form class="card" id="diary">
       <h2>Last night <small id="d-saved"></small></h2>
       <label for="d-date">Morning of</label><input type="date" id="d-date">
-      <div class="row2"><div><label for="d-bed">Got into bed</label><input type="time" id="d-bed" required></div><div><label for="d-lat">Minutes to fall asleep</label><input type="number" id="d-lat" inputmode="numeric" min="0" max="600"></div></div>
-      <div class="row2"><div><label for="d-waso">Minutes awake in the night</label><input type="number" id="d-waso" inputmode="numeric" min="0" max="900"></div><div><label for="d-wake">Woke up for good</label><input type="time" id="d-wake" required></div></div>
-      <label for="d-up">Got out of bed</label><input type="time" id="d-up" required>
+      <div class="row2"><div><label for="d-bed">In bed at</label><input type="time" id="d-bed" required></div><div><label for="d-lat">Fell asleep after (min)</label><input type="number" id="d-lat" inputmode="numeric" min="0" max="600"></div></div>
+      <div class="row2"><div><label for="d-waso">Awake in night (min)</label><input type="number" id="d-waso" inputmode="numeric" min="0" max="900"></div><div><label for="d-wake">Woke up for good</label><input type="time" id="d-wake" required></div></div>
+      <label for="d-up">Out of bed at</label><input type="time" id="d-up" required>
       <label>How rested do you feel?</label><div class="seg" id="d-q"><button type="button" data-q="1">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="4">4</button><button type="button" data-q="5">5</button></div>
       <div style="height:12px"></div>
       <button class="primary" type="submit">Save</button>
@@ -232,7 +232,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       let rev = '';
       if (r.due) rev = '<div class="card"><h2>Weekly check-in</h2><p>Last 7 nights: you slept ' + r.avg.se + '% of your time in bed.</p><p>' + (r.change > 0 ? 'Good progress. Your window grows by 15 minutes.' : r.change < 0 ? 'Your window shrinks by 15 minutes to match the sleep you are getting.' : r.avg.se >= 85 ? 'Your window stays the same this week.' : 'Your window is already at the 5 hour minimum, so it stays the same.') + '</p><button class="primary" id="apply">Update my window</button></div>';
       else if (r.needNights) rev = '<p class="meta">Log ' + r.needNights + ' more ' + (r.needNights === 1 ? 'night' : 'nights') + ' from the past week for your weekly check-in.</p>';
-      return '<div class="card hero"><h2>Your sleep window <small class="meta">' + C.dur(p.tib) + ' in bed</small></h2><div class="win"><div><span class="meta">Bed no earlier than</span><b>' + hm(w.bed) + '</b></div><span class="arrow">to</span><div><span class="meta">Out of bed at</span><b>' + hm(w.wake) + '</b></div></div>' +
+      return '<div class="card hero"><h2>Your sleep window <small class="meta">' + C.dur(p.tib) + ' in bed</small></h2><div class="win"><div><span class="meta">Not in bed before</span><b>' + hm(w.bed) + '</b></div><span class="arrow">to</span><div><span class="meta">Up at</span><b>' + hm(w.wake) + '</b></div></div>' +
         '<p class="meta">' + (r.inDays ? 'Next check-in in ' + r.inDays + (r.inDays === 1 ? ' day' : ' days') + '. ' : '') + 'You may feel sleepier for the first weeks. Do not drive if you feel drowsy.</p></div>' + rev;
     }
     const a = C.average(d.entries, C.addDays(t, 0), 14), n = Math.min(a.nights, 7);

@@ -44,7 +44,7 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; paddin
 .on .tick { background: var(--accent); border-color: var(--accent); }
 .tick svg { width: 20px; height: 20px; }
 .grow { flex: 1; }
-.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.del { background: none; color: var(--muted); min-height: 44px; min-width: 44px; padding: 0 8px; }
 .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 150px; position: relative; margin-top: 8px; }
 .bars .b { background: var(--soft); border-radius: 6px 6px 0 0; position: relative; }
 .bars .b.hit { background: var(--accent); }
@@ -256,6 +256,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     const max = Math.max(C.ACTIVITY_GOAL * 1.3, ...series.map((s) => s.minutes));
     $('bars').innerHTML = series.map((s) => '<div class="b' + (s.minutes >= C.ACTIVITY_GOAL ? ' hit' : '') + '" style="height:' + (s.minutes / max * 100).toFixed(1) + '%" title="' + s.minutes + ' min"></div>').join('') +
       '<div class="goal" style="bottom:' + (C.ACTIVITY_GOAL / max * 100).toFixed(1) + '%"><span>150 min</span></div>';
+    if (!series.some((s) => s.minutes)) $('bars').innerHTML += '<p class="meta" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;margin:0;padding:0 24px">Tap +10, +20 or more on Today when you move. Your weeks show up here.</p>';
     $('blabels').innerHTML = series.map((s, i) => '<span>' + (i === 7 ? 'This wk' : short(s.week)) + '</span>').join('');
     const p = C.weightProgress(d.start, d.weights), u = d.unit;
     if (!p) { $('w-sum').textContent = ''; $('w-track').innerHTML = '<p class="meta" style="margin-top:0">Set a starting weight under Setup to track progress toward the 5 to 7% range.</p>'; }

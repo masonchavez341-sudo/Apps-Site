@@ -54,7 +54,7 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 48px; paddin
 .pill { font-size: 12px; font-weight: 650; padding: 3px 8px; border-radius: 99px; color: #fff; white-space: nowrap; }
 .pill.normal { background: var(--c-normal); } .pill.elevated { background: var(--c-elevated); }
 .pill.stage1 { background: var(--c-stage1); } .pill.stage2 { background: var(--c-stage2); } .pill.severe { background: var(--c-severe); }
-.del { background: none; color: var(--muted); min-height: 40px; padding: 0 8px; }
+.del { background: none; color: var(--muted); min-height: 44px; min-width: 44px; padding: 0 8px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stat { text-align: center; }
 .stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -100,11 +100,11 @@ nav.tabs svg { width: 24px; height: 24px; }
         <div class="field"><label for="dia">Diastolic</label><input class="big" id="dia" inputmode="numeric" pattern="[0-9]*" placeholder="80"></div>
         <div class="field"><label for="pulse">Pulse</label><input class="big" id="pulse" inputmode="numeric" pattern="[0-9]*" placeholder="70"></div>
       </div>
+      <div class="field"><label for="when">Time</label><input id="when" type="datetime-local"></div>
       <div class="row">
-        <div class="field"><label for="when">Time</label><input id="when" type="datetime-local"></div>
-        <div class="field" style="flex:0.6"><label for="arm">Arm</label><select id="arm"><option value="">Not set</option><option>Left</option><option>Right</option></select></div>
+        <div class="field" style="flex:0.7"><label for="arm">Arm</label><select id="arm"><option value="">Not set</option><option>Left</option><option>Right</option></select></div>
+        <div class="field"><label for="note">Note (optional)</label><input id="note" placeholder="after coffee"></div>
       </div>
-      <div class="field"><label for="note">Note (optional)</label><input id="note" placeholder="e.g. after coffee"></div>
       <p class="err" id="add-err" hidden></p>
       <button class="primary" type="submit">Save reading</button>
     </form>

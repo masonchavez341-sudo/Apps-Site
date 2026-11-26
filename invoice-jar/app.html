@@ -50,6 +50,10 @@ ul.list li:first-child { border-top: 0; }
 .item .calc input[data-f=rate] { width: 96px; }
 .item .lt { flex: 1; text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .item .x { min-height: 42px; width: 36px; padding: 0; background: none; color: var(--muted); }
+.taxrow { display: grid; grid-template-columns: auto 80px 1fr; gap: 10px; align-items: center; margin-top: 12px; }
+.taxrow label { margin: 0; }
+.taxrow input { min-height: 40px; padding: 6px 10px; }
+.taxrow .meta { text-align: right; }
 .totalrow { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 6px; font-variant-numeric: tabular-nums; }
 .actions { display: grid; gap: 10px; }
 .q { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -104,6 +108,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       <h2>Items <small>quantity can be hours</small></h2>
             <div id="items"></div>
       <button class="ghost small" id="add-item" style="width:100%">Add a line</button>
+      <div class="taxrow"><label for="e-tax">Sales tax %</label><input id="e-tax" inputmode="decimal" placeholder="0" aria-label="Sales tax percent"><span class="meta" id="e-taxamt"></span></div>
       <div class="totalrow"><span>Total</span><span id="e-total">$0.00</span></div>
     </div>
     <div class="card"><label for="e-note">Note on the invoice</label><textarea id="e-note" rows="2" placeholder="Thank you for your business"></textarea></div>
@@ -178,7 +183,10 @@ nav.tabs svg { width: 24px; height: 24px; }
   }
   // qty may be fractional (hours); rate is cents. Round each line to the cent.
   const lineTotal = (it) => Math.round((Number(it.qty) || 0) * (it.rate || 0));
-  const total = (inv) => (inv.items || []).reduce((a, it) => a + lineTotal(it), 0);
+  const subtotal = (inv) => (inv.items || []).reduce((a, it) => a + lineTotal(it), 0);
+  // Optional sales tax as a percent of the subtotal, rounded to the cent. It is collected for the government, not income.
+  const taxOf = (inv) => Math.round(subtotal(inv) * (Number(inv.taxPct) || 0) / 100);
+  const total = (inv) => subtotal(inv) + taxOf(inv);
 
   function status(inv, today) {
     if (inv.paid) return 'paid';
@@ -201,7 +209,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     const out = [1, 2, 3, 4].map((q) => ({ q, paid: 0, count: 0, setAside: 0 }));
     invoices.forEach((i) => {
       if (!i.paid) return; const k = quarterOf(i.paid); if (k.year !== year) return;
-      out[k.q - 1].paid += total(i); out[k.q - 1].count++;
+      out[k.q - 1].paid += subtotal(i); out[k.q - 1].count++;
     });
     out.forEach((o) => { o.setAside = Math.round(o.paid * (pct || 0) / 100); });
     return out;
@@ -216,13 +224,14 @@ nav.tabs svg { width: 24px; height: 24px; }
   function invoiceText(inv, biz, sym) {
     const L = ['Invoice ' + inv.number + (biz.name ? ' from ' + biz.name : ''), 'To: ' + (inv.client || ''), 'Date: ' + inv.date + (inv.due ? ' · Due: ' + inv.due : ''), ''];
     (inv.items || []).forEach((it) => L.push(it.desc + ' — ' + it.qty + ' × ' + money(it.rate, sym) + ' = ' + money(lineTotal(it), sym)));
+    if (taxOf(inv)) L.push('Subtotal: ' + money(subtotal(inv), sym), 'Sales tax ' + inv.taxPct + '%: ' + money(taxOf(inv), sym));
     L.push('', 'Total due: ' + money(total(inv), sym));
     if (biz.pay) L.push('', 'How to pay: ' + biz.pay);
     if (inv.note) L.push('', inv.note);
     return L.join('\n');
   }
 
-  const api = { ymd, addDays, daysBetween, cents, money, lineTotal, total, status, nextNumber, quarterOf, quarters, outstanding, invoiceText };
+  const api = { ymd, addDays, daysBetween, cents, money, lineTotal, subtotal, taxOf, total, status, nextNumber, quarterOf, quarters, outstanding, invoiceText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.JarCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -285,7 +294,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     keep('e-client', i.client); keep('e-date', i.date); keep('e-due', i.due); keep('e-note', i.note);
     $('clients').innerHTML = [...new Set(d.invoices.map((x) => x.client).filter(Boolean))].map((c) => '<option value="' + esc(c) + '">').join('');
     if (!$('items').contains(document.activeElement)) renderItems(i);
-    $('e-total').textContent = m(C.total(i));
+    $('e-total').textContent = m(C.total(i)); if (document.activeElement !== $('e-tax')) $('e-tax').value = i.taxPct || ''; $('e-taxamt').textContent = C.taxOf(i) ? '+' + m(C.taxOf(i)) + ' tax' : '';
     $('send').textContent = i.sent ? 'Send again' : 'Send invoice';
     $('mark-paid').textContent = i.paid ? 'Mark as not paid' : 'Mark as paid';
   }
@@ -293,6 +302,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     $('items').innerHTML = i.items.map((it, k) => '<div class="item" data-k="' + k + '"><input data-f="desc" value="' + esc(it.desc) + '" placeholder="What you did" aria-label="Description"><div class="calc"><input data-f="qty" inputmode="decimal" value="' + esc(it.qty) + '" aria-label="Quantity">×<input data-f="rate" inputmode="decimal" value="' + (it.rate ? (it.rate / 100).toFixed(2) : '') + '" placeholder="Rate" aria-label="Rate"><span class="lt">' + m(C.lineTotal(it)) + '</span><button class="x" aria-label="Remove line">✕</button></div></div>').join('');
   }
   function field(id, key) { $(id).addEventListener('input', () => { const i = cur(); if (!i) return; i[key] = $(id).value; persist(); renderEdit(); }); }
+  $('e-tax').addEventListener('input', () => { const i = cur(); if (!i) return; const v = parseFloat($('e-tax').value); i.taxPct = v >= 0 && v <= 30 ? v : 0; persist(); renderEdit(); });
   field('e-client', 'client'); field('e-date', 'date'); field('e-due', 'due'); field('e-note', 'note');
   $('items').addEventListener('input', (e) => {
     const row = e.target.closest('.item'), i = cur(); if (!row || !i) return;
@@ -300,7 +310,7 @@ nav.tabs svg { width: 24px; height: 24px; }
     if (f === 'desc') it.desc = v;
     else if (f === 'qty') { const n = parseFloat(v); it.qty = Number.isFinite(n) && n >= 0 ? n : 0; }
     else { const c = C.cents(v); it.rate = c == null ? 0 : c; }
-    persist(); $('e-total').textContent = m(C.total(i)); row.querySelector('.lt').textContent = m(C.lineTotal(it));
+    persist(); $('e-total').textContent = m(C.total(i)); $('e-taxamt').textContent = C.taxOf(i) ? '+' + m(C.taxOf(i)) + ' tax' : ''; row.querySelector('.lt').textContent = m(C.lineTotal(it));
   });
   $('items').addEventListener('click', (e) => { const b = e.target.closest('.x'); if (!b) return; const i = cur(); i.items.splice(+b.closest('.item').dataset.k, 1); if (!i.items.length) i.items.push({ desc: '', qty: 1, rate: 0 }); persist(); renderItems(i); renderEdit(); });
   $('add-item').addEventListener('click', () => { const i = cur(); i.items.push({ desc: '', qty: 1, rate: 0 }); persist(); renderItems(i); const ins = $('items').querySelectorAll('.item:last-child input'); if (ins[0]) ins[0].focus(); });
@@ -322,7 +332,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   $('mark-paid').addEventListener('click', () => {
     const i = cur();
     if (i.paid) { delete i.paid; toast('Marked as not paid'); }
-    else { if (!ready(i)) return; i.paid = today(); if (!i.sent) i.sent = i.paid; const jar = Math.round(C.total(i) * (+d.biz.pct || 0) / 100); toast('Paid. Put ' + m(jar) + ' in the tax jar.'); }
+    else { if (!ready(i)) return; i.paid = today(); if (!i.sent) i.sent = i.paid; const jar = Math.round(C.subtotal(i) * (+d.biz.pct || 0) / 100); toast('Paid. Put ' + m(jar) + ' in the tax jar.'); }
     persist(); renderEdit();
   });
   $('print').addEventListener('click', () => {
@@ -331,6 +341,7 @@ nav.tabs svg { width: 24px; height: 24px; }
       '<div class="two" style="margin-top:18px"><div><b>Bill to</b><br>' + esc(i.client) + '</div><div style="text-align:right">Date: ' + esc(i.date) + '<br>Due: ' + esc(i.due) + '</div></div>' +
       '<table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>' +
       i.items.filter((it) => it.desc || it.rate).map((it) => '<tr><td>' + esc(it.desc) + '</td><td class="r">' + esc(it.qty) + '</td><td class="r">' + m(it.rate) + '</td><td class="r">' + m(C.lineTotal(it)) + '</td></tr>').join('') +
+      (C.taxOf(i) ? '<tr><td colspan="3" class="r">Subtotal</td><td class="r">' + m(C.subtotal(i)) + '</td></tr><tr><td colspan="3" class="r">Sales tax ' + esc(i.taxPct) + '%</td><td class="r">' + m(C.taxOf(i)) + '</td></tr>' : '') +
       '<tr class="tot"><td colspan="3" class="r">Total due</td><td class="r">' + m(C.total(i)) + '</td></tr></tbody></table>' +
       (b.pay ? '<p><b>How to pay</b><br>' + esc(b.pay) + '</p>' : '') + (i.note ? '<p>' + esc(i.note) + '</p>' : '');
     window.print();
@@ -344,7 +355,7 @@ nav.tabs svg { width: 24px; height: 24px; }
   // ---------- tax jar ----------
   function renderTax() {
     const t = today(), y = +t.slice(0, 4), pct = +d.biz.pct || 0, qs = C.quarters(d.invoices, y, pct), q = C.quarterOf(t).q;
-    $('t-pct').textContent = pct + '% of what you were paid';
+    $('t-pct').textContent = 'at ' + pct + '%';
     $('t-now').textContent = m(qs[q - 1].setAside);
     $('t-now-note').textContent = 'From ' + m(qs[q - 1].paid) + ' paid this quarter (' + qs[q - 1].count + (qs[q - 1].count === 1 ? ' invoice' : ' invoices') + ').';
     $('t-year').textContent = y;

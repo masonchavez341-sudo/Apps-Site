@@ -38,11 +38,12 @@ button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; paddin
 .badge { font-size: 12px; font-weight: 650; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
 .badge.overdue { background: var(--bad); color: #fff; } .badge.soon { background: var(--warn); color: #fff; } .badge.ok { background: var(--soft); color: var(--ink); } .badge.unknown { border: 1px dashed var(--muted); color: var(--muted); }
 .done-btn { min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 650; font-size: 14px; flex: none; }
-.del { background: none; color: var(--muted); min-height: 36px; padding: 0 6px; }
+.del { background: none; color: var(--muted); min-height: 44px; min-width: 44px; padding: 0 8px; }
 .pets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
 .pets button { flex: none; min-height: 38px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--ink); padding: 0 14px; }
 .pets button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.item-edit { display: grid; grid-template-columns: 1fr 70px 100px; gap: 8px; margin-top: 8px; }
+.item-edit { display: grid; grid-template-columns: auto 64px 1fr; gap: 8px; margin-top: 8px; align-items: center; }
+.item-edit .lab { font-size: 13px; color: var(--muted); }
 pre.summary { white-space: pre-wrap; font: 15px/1.5 -apple-system, system-ui, sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 12px; }
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -76,6 +77,7 @@ nav.tabs svg { width: 24px; height: 24px; }
         <div class="field"><label for="np-species">Type</label><select id="np-species"><option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option></select></div>
       </div>
       <button class="primary" type="submit">Add pet</button>
+      <button class="ghost" type="button" id="pets-demo" style="width:100%;margin-top:10px">Or try sample pets first</button>
     </form>
   </section>
 
@@ -243,8 +245,13 @@ nav.tabs svg { width: 24px; height: 24px; }
     const rows = data.items.filter((i) => pet(i.pet)).map((i) => ({ i, s: C.status(i, t) }))
       .sort((a, b) => (a.s.days == null ? 1e9 : a.s.days) - (b.s.days == null ? 1e9 : b.s.days));
     $('due').innerHTML = rows.length ? rows.map(({ i, s }) => '<li><span class="avatar">' + esc(pet(i.pet).name.charAt(0).toUpperCase()) + '</span><span class="grow"><b>' + esc(i.name) + '</b><br><span class="meta">' + esc(pet(i.pet).name) + (i.last ? ' · last ' + fmtDate(i.last) : '') + '</span><br>' + badge(s) + '</span>' +
-      '<button class="done-btn" data-id="' + i.id + '">Done today</button></li>').join('') : '<li class="empty">Add a pet on the Pets tab to start.</li>';
+      '<button class="done-btn" data-id="' + i.id + '" aria-label="Done today">Done</button></li>').join('') : '<li class="empty">No pets yet.<br><button class="primary" id="go-pets" style="margin-top:12px">Add your first pet</button><br><button class="ghost" id="go-demo" style="margin-top:8px">Or try sample pets</button></li>';
   }
+  $('due').addEventListener('click', (e) => {
+    if (e.target.id === 'go-pets') { show('pets'); return; }
+    if (e.target.id === 'go-demo') { $('demo').click(); return; }
+  });
+  $('pets-demo').addEventListener('click', () => $('demo').click());
   $('due').addEventListener('click', (e) => {
     const b = e.target.closest('.done-btn'); if (!b) return;
     const n = data.items.findIndex((x) => x.id === b.dataset.id); if (n < 0) return;
@@ -269,22 +276,23 @@ nav.tabs svg { width: 24px; height: 24px; }
     if (!pet(selected)) selected = data.pets[0] ? data.pets[0].id : null;
     pickRow($('pet-pick'), render);
     const p = pet(selected);
+    $('pets-demo').hidden = data.pets.length > 0;
     if (!p) { $('pet-detail').innerHTML = ''; return; }
     const its = itemsOf(p.id);
     const t = today();
     $('pet-detail').innerHTML =
       '<form class="card" id="pet-form" autocomplete="off"><h2>' + esc(p.name) + (p.birth ? ' <span class="meta">· ' + esc(C.ageText(p.birth, t)) + '</span>' : '') + '</h2>' +
-      '<div class="row"><div class="field"><label>Breed</label><input name="breed" value="' + esc(p.breed) + '"></div><div class="field"><label>Birthday</label><input name="birth" type="date" value="' + esc(p.birth) + '"></div></div>' +
-      '<div class="row"><div class="field"><label>Weight</label><input name="weight" placeholder="e.g. 24 lb" value="' + esc(p.weight) + '"></div><div class="field"><label>Vet</label><input name="vet" placeholder="Name and phone" value="' + esc(p.vet) + '"></div></div>' +
+      '<div class="row"><div class="field"><label>Breed</label><input name="breed" value="' + esc(p.breed) + '"></div><div class="field" style="flex:0.6"><label>Weight</label><input name="weight" placeholder="24 lb" value="' + esc(p.weight) + '"></div></div>' +
+      '<div class="field"><label>Birthday</label><input name="birth" type="date" value="' + esc(p.birth) + '"></div>' +
+      '<div class="field"><label>Vet</label><input name="vet" placeholder="Name and phone" value="' + esc(p.vet) + '"></div>' +
       '<div class="field"><label>Food</label><input name="food" value="' + esc(p.food) + '"></div>' +
       '<div class="field"><label>Medicines</label><input name="meds" value="' + esc(p.meds) + '"></div>' +
       '<div class="field"><label>Notes for the sitter</label><textarea name="notes">' + esc(p.notes) + '</textarea></div>' +
       '<div class="row"><button class="ghost" type="submit">Save details</button><button class="ghost" type="button" id="del-pet" style="flex:0 0 auto;color:var(--bad)">Remove pet</button></div></form>' +
       '<div class="card"><h2>Care schedule</h2><ul class="list" id="items">' +
       (its.length ? its.map((i) => '<li style="display:block"><div style="display:flex;gap:10px;align-items:center"><b class="grow">' + esc(i.name) + '</b>' + badge(C.status(i, t)) + '<button class="del" data-del="' + i.id + '" aria-label="Remove">✕</button></div>' +
-        '<div class="item-edit" data-id="' + i.id + '"><input type="date" data-f="last" value="' + esc(i.last || '') + '" aria-label="Last done"><input inputmode="numeric" data-f="every" value="' + esc(i.every) + '" aria-label="Every"><select data-f="unit" aria-label="Unit">' +
-        ['day', 'week', 'month', 'year'].map((u) => '<option value="' + u + '"' + (i.unit === u ? ' selected' : '') + '>' + u + 's</option>').join('') + '</select></div>' +
-        '<div class="meta" style="margin-top:4px">Last done · repeat every</div></li>').join('') : '<li class="empty">No care items.</li>') +
+        '<div class="item-edit" data-id="' + i.id + '"><span class="lab">Last done</span><input type="date" data-f="last" value="' + esc(i.last || '') + '" aria-label="Last done" style="grid-column:2 / 4"><span class="lab">Repeat every</span><input inputmode="numeric" data-f="every" value="' + esc(i.every) + '" aria-label="Repeat every"><select data-f="unit" aria-label="Unit">' +
+        ['day', 'week', 'month', 'year'].map((u) => '<option value="' + u + '"' + (i.unit === u ? ' selected' : '') + '>' + u + 's</option>').join('') + '</select></div></li>').join('') : '<li class="empty">No care items.</li>') +
       '</ul><div class="row" style="margin-top:10px"><input id="new-item" placeholder="Add an item, e.g. Nail trim"><button class="ghost" id="add-item" style="flex:0 0 auto">Add</button></div></div>';
     $('pet-form').onsubmit = (e) => {
       e.preventDefault(); const f = new FormData(e.target);
