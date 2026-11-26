@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d5a2a">
+<title>Invoice Jar</title>
+<style>
+:root { --bg: #f6f7f3; --card: #ffffff; --ink: #1a1f16; --muted: #626a5c; --line: #e1e5db; --accent: #3d5a2a; --accent-ink: #fff; --soft: #e8eee1; --warn: #b3261e; --gold: #b07a12; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #121510; --card: #1b2018; --ink: #eef2ea; --muted: #a3ad9c; --line: #2f372a; --accent: #9cc77f; --accent-ink: #13200b; --soft: #26301f; --warn: #f2867d; --gold: #e3b453; } }
+:root[data-theme="dark"] { --bg: #121510; --card: #1b2018; --ink: #eef2ea; --muted: #a3ad9c; --line: #2f372a; --accent: #9cc77f; --accent-ink: #13200b; --soft: #26301f; --warn: #f2867d; --gold: #e3b453; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden], [hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+label:first-child { margin-top: 0; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.small { min-height: 38px; padding: 0 12px; font-size: 14px; }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat.warn b { color: var(--warn); }
+ul.list { list-style: none; margin: 0; padding: 0; }
+ul.list li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+ul.list li:first-child { border-top: 0; }
+.grow { flex: 1; }
+.amt { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.chip { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.chip.sent { color: var(--accent); }
+.chip.overdue { background: var(--warn); color: #fff; }
+.chip.paid { background: var(--accent); color: var(--accent-ink); }
+.item { padding: 10px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; padding-top: 0; }
+.item input { min-height: 42px; padding: 8px 10px; }
+.item .calc { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); }
+.item .calc input[data-f=qty] { width: 64px; }
+.item .calc input[data-f=rate] { width: 96px; }
+.item .lt { flex: 1; text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.item .x { min-height: 42px; width: 36px; padding: 0; background: none; color: var(--muted); }
+.totalrow { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.actions { display: grid; gap: 10px; }
+.q { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; }
+.q .n { font-weight: 700; color: var(--muted); }
+.q .jar { font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; text-align: right; }
+.big { font-size: 34px; font-weight: 750; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.back { background: none; color: var(--accent); padding: 0; min-height: 38px; font-weight: 600; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+#printdoc { display: none; }
+@media print {
+  body > *:not(#printdoc) { display: none !important; }
+  body { padding: 0; background: #fff; color: #000; }
+  #printdoc { display: block; font: 13px/1.5 -apple-system, system-ui, sans-serif; color: #000; padding: 24px; }
+  #printdoc h1 { font-size: 26px; margin: 0 0 4px; }
+  #printdoc table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+  #printdoc th, #printdoc td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #ccc; }
+  #printdoc .r { text-align: right; }
+  #printdoc .tot td { font-weight: 700; font-size: 16px; border-bottom: 0; }
+  #printdoc .two { display: flex; justify-content: space-between; gap: 20px; }
+  #printdoc pre { white-space: pre-wrap; font: inherit; margin: 0; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoice Jar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Invoices</h1><button class="ghost small" id="new">New invoice</button></header>
+<main>
+  <section id="view-list">
+    <div class="stats"><div class="stat"><span class="meta">Waiting to be paid</span><b id="s-open">$0.00</b></div><div class="stat" id="s-over-box"><span class="meta">Overdue</span><b id="s-over">$0.00</b></div></div>
+    <div class="card"><ul class="list" id="inv-list"></ul></div>
+  </section>
+
+  <section id="view-edit" hidden>
+    <button class="back" id="back">‹ All invoices</button>
+    <div class="card">
+      <h2><span id="e-num"></span><span class="chip" id="e-status"></span></h2>
+      <label for="e-client">Client</label><input id="e-client" list="clients" autocomplete="off" placeholder="Client or company name"><datalist id="clients"></datalist>
+      <div class="row2"><div><label for="e-date">Date</label><input type="date" id="e-date"></div><div><label for="e-due">Due</label><input type="date" id="e-due"></div></div>
+    </div>
+    <div class="card">
+      <h2>Items <small>quantity can be hours</small></h2>
+            <div id="items"></div>
+      <button class="ghost small" id="add-item" style="width:100%">Add a line</button>
+      <div class="totalrow"><span>Total</span><span id="e-total">$0.00</span></div>
+    </div>
+    <div class="card"><label for="e-note">Note on the invoice</label><textarea id="e-note" rows="2" placeholder="Thank you for your business"></textarea></div>
+    <div class="actions">
+      <button class="primary" id="send">Send invoice</button>
+      <button class="ghost" id="mark-paid">Mark as paid</button>
+      <button class="ghost" id="print">Print or save PDF</button>
+      <button class="ghost" id="del" style="color:var(--warn)">Delete invoice</button>
+    </div>
+    <p class="meta">Changes save as you type.</p>
+  </section>
+
+  <section id="view-tax" hidden>
+    <div class="card">
+      <h2>Put in the jar <small id="t-pct"></small></h2>
+      <div class="big" id="t-now">$0.00</div>
+      <p class="meta" style="margin:4px 0 0" id="t-now-note"></p>
+    </div>
+    <div class="card"><h2><span><span id="t-year"></span> by quarter</span><small>paid · to set aside</small></h2><div id="t-quarters"></div></div>
+    <p class="meta">Income counts in the quarter it was paid. In the US, estimated tax payments are usually due in mid-April, mid-June, mid-September and mid-January. The set-aside rate is yours to choose. Ask an accountant, or check last year's return, for a rate that fits you.</p>
+  </section>
+
+  <section id="view-setup" hidden>
+    <form class="card" id="setup">
+      <label for="b-name">Your business name</label><input id="b-name" autocomplete="organization">
+      <label for="b-contact">Contact line</label><input id="b-contact" placeholder="Email or phone">
+      <label for="b-addr">Address</label><textarea id="b-addr" rows="2"></textarea>
+      <label for="b-pay">How clients pay you</label><textarea id="b-pay" rows="2" placeholder="Bank transfer, Zelle, PayPal, check to..."></textarea>
+      <div class="row2">
+        <div><label for="b-sym">Currency</label><select id="b-sym"><option value="$">$</option><option value="£">£</option><option value="€">€</option></select></div>
+        <div><label for="b-days">Due after</label><select id="b-days"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="45">45 days</option></select></div>
+      </div>
+      <label for="b-pct">Share of each payment to set aside for tax (%)</label><input id="b-pct" inputmode="decimal">
+      <p class="meta" style="margin:6px 0 12px">25% is only a starting point, not advice. Your real rate depends on your income and where you live.</p>
+      <button class="primary" type="submit">Save</button>
+    </form>
+    <div class="card">
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load sample data</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+    <p class="meta">Invoice Jar keeps everything on this device. It is a record-keeping tool, not tax advice.</p>
+  </section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="list" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Invoices</button>
+  <button role="tab" data-view="tax" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3h8v3H8z"/><path d="M7 6h10l1 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2V9z"/><path d="M10 14h4"/></svg>Tax jar</button>
+  <button role="tab" data-view="setup" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Setup</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printdoc"></div>
+<script>
+/* Invoice Jar core: invoices, money in whole cents, status, tax set-aside by quarter. No DOM. */
+(function (root) {
+  'use strict';
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+
+  // "1,250.5" -> 125050 cents. Returns null for anything that is not a plain non-negative amount.
+  function cents(str) {
+    const s = String(str == null ? '' : str).replace(/[\s,$€£]/g, '');
+    if (!/^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(s)) return null;
+    const [w, f = ''] = s.split('.');
+    return Number(w || 0) * 100 + Number((f + '00').slice(0, 2));
+  }
+  function money(c, sym) {
+    const neg = c < 0, a = Math.abs(Math.round(c));
+    const w = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + (sym == null ? '$' : sym) + w + '.' + pad(a % 100);
+  }
+  // qty may be fractional (hours); rate is cents. Round each line to the cent.
+  const lineTotal = (it) => Math.round((Number(it.qty) || 0) * (it.rate || 0));
+  const total = (inv) => (inv.items || []).reduce((a, it) => a + lineTotal(it), 0);
+
+  function status(inv, today) {
+    if (inv.paid) return 'paid';
+    if (!inv.sent) return 'draft';
+    return inv.due && inv.due < today ? 'overdue' : 'sent';
+  }
+
+  // Next number keeps the prefix and zero padding of the highest existing number: INV-0009 -> INV-0010.
+  function nextNumber(invoices) {
+    let best = null;
+    invoices.forEach((i) => { const m = /^(.*?)(\d+)$/.exec(i.number || ''); if (m && (!best || +m[2] > +best[2])) best = m; });
+    if (!best) return 'INV-0001';
+    return best[1] + String(+best[2] + 1).padStart(best[2].length, '0');
+  }
+
+  function quarterOf(date) { const [y, m] = date.split('-').map(Number); return { year: y, q: Math.floor((m - 1) / 3) + 1 }; }
+
+  // Paid income per calendar quarter of the given year, by payment date, and the share to set aside.
+  function quarters(invoices, year, pct) {
+    const out = [1, 2, 3, 4].map((q) => ({ q, paid: 0, count: 0, setAside: 0 }));
+    invoices.forEach((i) => {
+      if (!i.paid) return; const k = quarterOf(i.paid); if (k.year !== year) return;
+      out[k.q - 1].paid += total(i); out[k.q - 1].count++;
+    });
+    out.forEach((o) => { o.setAside = Math.round(o.paid * (pct || 0) / 100); });
+    return out;
+  }
+
+  function outstanding(invoices, today) {
+    let open = 0, overdue = 0, nOpen = 0, nOver = 0;
+    invoices.forEach((i) => { const s = status(i, today); if (s === 'sent' || s === 'overdue') { open += total(i); nOpen++; } if (s === 'overdue') { overdue += total(i); nOver++; } });
+    return { open, overdue, nOpen, nOver };
+  }
+
+  function invoiceText(inv, biz, sym) {
+    const L = ['Invoice ' + inv.number + (biz.name ? ' from ' + biz.name : ''), 'To: ' + (inv.client || ''), 'Date: ' + inv.date + (inv.due ? ' · Due: ' + inv.due : ''), ''];
+    (inv.items || []).forEach((it) => L.push(it.desc + ' — ' + it.qty + ' × ' + money(it.rate, sym) + ' = ' + money(lineTotal(it), sym)));
+    L.push('', 'Total due: ' + money(total(inv), sym));
+    if (biz.pay) L.push('', 'How to pay: ' + biz.pay);
+    if (inv.note) L.push('', inv.note);
+    return L.join('\n');
+  }
+
+  const api = { ymd, addDays, daysBetween, cents, money, lineTotal, total, status, nextNumber, quarterOf, quarters, outstanding, invoiceText };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.JarCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Invoice Jar UI. Depends on window.JarCore. Every change saves immediately. */
+(function () {
+  'use strict';
+  const C = window.JarCore;
+  const KEY = 'invoicejar.v1';
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  let d = { biz: { name: '', contact: '', addr: '', pay: '', sym: '$', days: 30, pct: 25 }, invoices: [] };
+  try { const s = localStorage.getItem(KEY); if (s) { const p = JSON.parse(s); d = { biz: Object.assign(d.biz, p.biz), invoices: p.invoices || [] }; } } catch (e) { /* memory only */ }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Could not save on this device.'); } }
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2400); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const today = () => C.ymd(new Date());
+  const m = (c) => C.money(c, d.biz.sym);
+  const LABEL = { draft: 'Draft', sent: 'Sent', overdue: 'Overdue', paid: 'Paid' };
+  function short(s) { const [y, mo, dd] = s.split('-').map(Number); return new Date(y, mo - 1, dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+
+  const TITLES = { list: 'Invoices', edit: 'Invoice', tax: 'Tax jar', setup: 'Setup' };
+  let current = 'list', editing = null;
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    const tab = v === 'edit' ? 'list' : v;
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === tab)));
+    $('title').textContent = TITLES[v]; $('new').hidden = v !== 'list'; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // ---------- list ----------
+  function renderList() {
+    const t = today(), o = C.outstanding(d.invoices, t);
+    $('s-open').textContent = m(o.open); $('s-over').textContent = m(o.overdue); $('s-over-box').classList.toggle('warn', o.overdue > 0);
+    const rank = { overdue: 0, draft: 1, sent: 2, paid: 3 };
+    const list = d.invoices.slice().sort((a, b) => rank[C.status(a, t)] - rank[C.status(b, t)] || (a.date < b.date ? 1 : -1));
+    $('inv-list').innerHTML = list.length ? list.map((i) => {
+      const s = C.status(i, t);
+      const sub = s === 'paid' ? 'Paid ' + short(i.paid) : s === 'draft' ? 'Not sent yet' : 'Due ' + short(i.due) + (s === 'overdue' ? ', ' + C.daysBetween(i.due, t) + ' days late' : '');
+      return '<li data-id="' + i.id + '"><span class="grow"><b>' + esc(i.client || 'No client yet') + '</b><br><span class="meta">' + esc(i.number) + ' · ' + sub + '</span></span><span><span class="amt">' + m(C.total(i)) + '</span><br><span class="chip ' + s + '">' + LABEL[s] + '</span></span></li>';
+    }).join('') : '<li class="empty" style="display:block;cursor:default">No invoices yet. Tap New invoice to make one.</li>';
+  }
+  $('inv-list').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; editing = li.dataset.id; show('edit'); });
+  $('new').addEventListener('click', () => {
+    const t = today(), last = d.invoices.slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    const inv = { id: uid(), number: C.nextNumber(d.invoices), client: '', date: t, due: C.addDays(t, +d.biz.days || 30), items: [{ desc: '', qty: 1, rate: 0 }], note: last ? last.note : '' };
+    d.invoices.push(inv); persist(); editing = inv.id; show('edit'); $('e-client').focus();
+  });
+
+  // ---------- editor ----------
+  const cur = () => d.invoices.find((i) => i.id === editing);
+  function renderEdit() {
+    const i = cur(); if (!i) { show('list'); return; }
+    const s = C.status(i, today());
+    $('e-num').textContent = i.number; $('e-status').className = 'chip ' + s; $('e-status').textContent = LABEL[s];
+    const keep = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v || ''; };
+    keep('e-client', i.client); keep('e-date', i.date); keep('e-due', i.due); keep('e-note', i.note);
+    $('clients').innerHTML = [...new Set(d.invoices.map((x) => x.client).filter(Boolean))].map((c) => '<option value="' + esc(c) + '">').join('');
+    if (!$('items').contains(document.activeElement)) renderItems(i);
+    $('e-total').textContent = m(C.total(i));
+    $('send').textContent = i.sent ? 'Send again' : 'Send invoice';
+    $('mark-paid').textContent = i.paid ? 'Mark as not paid' : 'Mark as paid';
+  }
+  function renderItems(i) {
+    $('items').innerHTML = i.items.map((it, k) => '<div class="item" data-k="' + k + '"><input data-f="desc" value="' + esc(it.desc) + '" placeholder="What you did" aria-label="Description"><div class="calc"><input data-f="qty" inputmode="decimal" value="' + esc(it.qty) + '" aria-label="Quantity">×<input data-f="rate" inputmode="decimal" value="' + (it.rate ? (it.rate / 100).toFixed(2) : '') + '" placeholder="Rate" aria-label="Rate"><span class="lt">' + m(C.lineTotal(it)) + '</span><button class="x" aria-label="Remove line">✕</button></div></div>').join('');
+  }
+  function field(id, key) { $(id).addEventListener('input', () => { const i = cur(); if (!i) return; i[key] = $(id).value; persist(); renderEdit(); }); }
+  field('e-client', 'client'); field('e-date', 'date'); field('e-due', 'due'); field('e-note', 'note');
+  $('items').addEventListener('input', (e) => {
+    const row = e.target.closest('.item'), i = cur(); if (!row || !i) return;
+    const it = i.items[+row.dataset.k], f = e.target.dataset.f, v = e.target.value;
+    if (f === 'desc') it.desc = v;
+    else if (f === 'qty') { const n = parseFloat(v); it.qty = Number.isFinite(n) && n >= 0 ? n : 0; }
+    else { const c = C.cents(v); it.rate = c == null ? 0 : c; }
+    persist(); $('e-total').textContent = m(C.total(i)); row.querySelector('.lt').textContent = m(C.lineTotal(it));
+  });
+  $('items').addEventListener('click', (e) => { const b = e.target.closest('.x'); if (!b) return; const i = cur(); i.items.splice(+b.closest('.item').dataset.k, 1); if (!i.items.length) i.items.push({ desc: '', qty: 1, rate: 0 }); persist(); renderItems(i); renderEdit(); });
+  $('add-item').addEventListener('click', () => { const i = cur(); i.items.push({ desc: '', qty: 1, rate: 0 }); persist(); renderItems(i); const ins = $('items').querySelectorAll('.item:last-child input'); if (ins[0]) ins[0].focus(); });
+  $('back').addEventListener('click', () => show('list'));
+
+  function ready(i) {
+    if (!i.client.trim()) { toast('Add a client name first'); $('e-client').focus(); return false; }
+    if (!C.total(i)) { toast('Add at least one priced line'); return false; }
+    return true;
+  }
+  $('send').addEventListener('click', async () => {
+    const i = cur(); if (!ready(i)) return;
+    const text = C.invoiceText(i, d.biz, d.biz.sym);
+    let done = false;
+    try { if (navigator.share) { await navigator.share({ title: 'Invoice ' + i.number, text }); done = true; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (!done) { try { await navigator.clipboard.writeText(text); toast('Invoice copied. Paste it into an email or message.'); done = true; } catch (e) { toast('Sharing is not available here. Use Print or save PDF.'); } }
+    if (done && !i.sent) { i.sent = today(); persist(); renderEdit(); }
+  });
+  $('mark-paid').addEventListener('click', () => {
+    const i = cur();
+    if (i.paid) { delete i.paid; toast('Marked as not paid'); }
+    else { if (!ready(i)) return; i.paid = today(); if (!i.sent) i.sent = i.paid; const jar = Math.round(C.total(i) * (+d.biz.pct || 0) / 100); toast('Paid. Put ' + m(jar) + ' in the tax jar.'); }
+    persist(); renderEdit();
+  });
+  $('print').addEventListener('click', () => {
+    const i = cur(); if (!ready(i)) return; const b = d.biz;
+    $('printdoc').innerHTML = '<div class="two"><div><h1>Invoice</h1><div>' + esc(i.number) + '</div></div><div style="text-align:right"><b>' + esc(b.name) + '</b><pre>' + esc(b.addr) + '</pre>' + esc(b.contact) + '</div></div>' +
+      '<div class="two" style="margin-top:18px"><div><b>Bill to</b><br>' + esc(i.client) + '</div><div style="text-align:right">Date: ' + esc(i.date) + '<br>Due: ' + esc(i.due) + '</div></div>' +
+      '<table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>' +
+      i.items.filter((it) => it.desc || it.rate).map((it) => '<tr><td>' + esc(it.desc) + '</td><td class="r">' + esc(it.qty) + '</td><td class="r">' + m(it.rate) + '</td><td class="r">' + m(C.lineTotal(it)) + '</td></tr>').join('') +
+      '<tr class="tot"><td colspan="3" class="r">Total due</td><td class="r">' + m(C.total(i)) + '</td></tr></tbody></table>' +
+      (b.pay ? '<p><b>How to pay</b><br>' + esc(b.pay) + '</p>' : '') + (i.note ? '<p>' + esc(i.note) + '</p>' : '');
+    window.print();
+  });
+  $('del').addEventListener('click', () => {
+    const b = $('del');
+    if (b.dataset.armed) { d.invoices = d.invoices.filter((x) => x.id !== editing); persist(); delete b.dataset.armed; b.textContent = 'Delete invoice'; toast('Deleted'); show('list'); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete invoice'; }, 4000);
+  });
+
+  // ---------- tax jar ----------
+  function renderTax() {
+    const t = today(), y = +t.slice(0, 4), pct = +d.biz.pct || 0, qs = C.quarters(d.invoices, y, pct), q = C.quarterOf(t).q;
+    $('t-pct').textContent = pct + '% of what you were paid';
+    $('t-now').textContent = m(qs[q - 1].setAside);
+    $('t-now-note').textContent = 'From ' + m(qs[q - 1].paid) + ' paid this quarter (' + qs[q - 1].count + (qs[q - 1].count === 1 ? ' invoice' : ' invoices') + ').';
+    $('t-year').textContent = y;
+    const yp = qs.reduce((a, x) => a + x.paid, 0), ys = qs.reduce((a, x) => a + x.setAside, 0);
+    $('t-quarters').innerHTML = qs.map((x) => '<div class="q"><span class="n">Q' + x.q + '</span><span>' + m(x.paid) + (x.q === q ? ' <span class="chip sent">now</span>' : '') + '</span><span class="jar">' + m(x.setAside) + '</span></div>').join('') +
+      '<div class="q"><span class="n">Year</span><b>' + m(yp) + '</b><span class="jar">' + m(ys) + '</span></div>';
+  }
+
+  // ---------- setup ----------
+  function renderSetup() {
+    const b = d.biz;
+    [['b-name', 'name'], ['b-contact', 'contact'], ['b-addr', 'addr'], ['b-pay', 'pay'], ['b-pct', 'pct']].forEach(([id, k]) => { if (document.activeElement !== $(id)) $(id).value = b[k] == null ? '' : b[k]; });
+    $('b-sym').value = b.sym; $('b-days').value = String(b.days);
+  }
+  $('setup').addEventListener('submit', (e) => {
+    e.preventDefault(); const pct = parseFloat($('b-pct').value);
+    if (!(pct >= 0 && pct <= 60)) { toast('Enter a set-aside rate from 0 to 60'); return; }
+    Object.assign(d.biz, { name: $('b-name').value.trim(), contact: $('b-contact').value.trim(), addr: $('b-addr').value.trim(), pay: $('b-pay').value.trim(), sym: $('b-sym').value, days: +$('b-days').value, pct });
+    persist(); toast('Saved');
+  });
+  $('demo').addEventListener('click', () => {
+    const t = today(), clients = ['Harbor Dental', 'Maple Street Bakery', 'Northside Yoga', 'Fern & Co'];
+    d.biz = Object.assign(d.biz, { name: 'Sample Studio', contact: 'hello@example.com', addr: '1 Example Road', pay: 'Bank transfer or check', pct: 25 });
+    d.invoices = [];
+    for (let k = 0; k < 9; k++) {
+      const date = C.addDays(t, -(k * 19 + 3)), inv = { id: uid(), number: 'INV-' + String(9 - k).padStart(4, '0'), client: clients[k % 4], date, due: C.addDays(date, 30), items: [{ desc: 'Website updates', qty: 4 + (k % 3) * 2, rate: 7500 }, { desc: 'Hosting, monthly', qty: 1, rate: 2500 }], note: 'Thank you for your business.' };
+      if (k > 0) inv.sent = date;
+      if (k > 2 || k === 1) inv.paid = C.addDays(date, 12 + (k % 4) * 5);
+      if (inv.paid && inv.paid > t) inv.paid = t;
+      d.invoices.push(inv);
+    }
+    persist(); toast('Sample data loaded (made-up invoices).'); show('list');
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { d.invoices = []; persist(); delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); render(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase all invoices'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+
+  function render() { ({ list: renderList, edit: renderEdit, tax: renderTax, setup: renderSetup })[current](); }
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
