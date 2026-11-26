@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6b3d7a">
+<title>Meno Notes</title>
+<style>
+:root { --bg: #f8f5f9; --card: #ffffff; --ink: #1d1720; --muted: #6a6070; --line: #e6dfe9; --accent: #6b3d7a; --accent-ink: #fff; --soft: #efe4f3; --heat: #d9572b; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141016; --card: #1e1922; --ink: #f2ecf5; --muted: #a79cae; --line: #332b38; --accent: #c99be0; --accent-ink: #1b0f21; --soft: #2c2133; --heat: #f08a5d; } }
+:root[data-theme="dark"] { --bg: #141016; --card: #1e1922; --ink: #f2ecf5; --muted: #a79cae; --line: #332b38; --accent: #c99be0; --accent-ink: #1b0f21; --soft: #2c2133; --heat: #f08a5d; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+header input { width: auto; min-height: 38px; padding: 6px 10px; }
+main { padding: 0 16px; max-width: 640px; margin: 0 auto; }
+section[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+.card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.counter { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; text-align: center; }
+.counter button { min-height: 64px; font-size: 30px; border-radius: 16px; background: var(--soft); color: var(--ink); padding: 0; }
+.counter .n { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--heat); line-height: 1; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { flex: 1; min-height: 40px; border-radius: 0; background: transparent; color: var(--muted); font-size: 14px; padding: 0 4px; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.sym { padding: 10px 0; border-top: 1px solid var(--line); }
+.sym:first-of-type { border-top: 0; }
+.sym .name { margin-bottom: 6px; font-weight: 600; }
+input, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+button { font: inherit; border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: 650; width: 100%; }
+.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 14px 0; }
+.flash-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; align-items: end; height: 120px; }
+.flash-bars i { display: block; background: var(--heat); border-radius: 3px 3px 0 0; min-height: 2px; }
+.flash-bars i.none { background: var(--line); }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hbar { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 4px 10px; align-items: center; margin-bottom: 10px; }
+.hbar .lab { font-size: 14px; grid-column: 1 / -1; display: flex; justify-content: space-between; }
+.hbar .track { height: 12px; background: var(--soft); border-radius: 99px; overflow: hidden; grid-column: 1 / -1; }
+.hbar .track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+pre.report { white-space: pre-wrap; font: 15px/1.55 -apple-system, system-ui, sans-serif; margin: 0 0 12px; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; min-height: 60px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 650; }
+nav.tabs svg { width: 24px; height: 24px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+#toast.show { opacity: 1; }
+@media print { header, nav.tabs, #toast, .no-print, section:not(#view-report) { display: none !important; } body { padding: 0; } .card { border: 0; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meno Notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<header><h1 id="title">Check-in</h1><input type="date" id="day" aria-label="Day"></header>
+<main>
+  <section id="view-log">
+    <div class="card">
+      <h2>Hot flashes <small>tap + each time</small></h2>
+      <div class="counter"><button id="fl-minus" aria-label="One fewer">−</button><div><div class="n" id="fl">0</div><div class="meta">today</div></div><button id="fl-plus" aria-label="One more">+</button></div>
+    </div>
+    <div class="card"><h2>Bleeding</h2><div class="seg" id="bleed"></div></div>
+    <div class="card"><h2>How were these? <small>none to severe</small></h2><div id="syms"></div></div>
+    <div class="card"><h2>Note</h2><textarea id="note" rows="2" placeholder="Triggers, medicines, anything to mention to your doctor"></textarea></div>
+  </section>
+
+  <section id="view-trends" hidden>
+    <div class="card"><h2>Hot flashes <small id="fl-avg"></small></h2><div class="flash-bars" id="fbars"></div><div class="axis"><span id="ax0"></span><span>Today</span></div></div>
+    <div class="card"><h2>Symptoms <small>days in the last 30</small></h2><div id="hbars"></div></div>
+  </section>
+
+  <section id="view-report" hidden>
+    <div class="seg no-print" id="range" style="margin-bottom:12px"><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button></div>
+    <div class="card"><pre class="report" id="report"></pre>
+      <div class="no-print" style="display:grid;gap:10px"><button class="primary" id="share">Send to my doctor or myself</button><button class="ghost" id="print">Print or save PDF</button></div>
+    </div>
+    <div class="card no-print">
+      <button class="ghost" id="demo" style="width:100%;margin-bottom:10px">Load sample data</button>
+      <button class="ghost" id="reset" style="width:100%">Erase everything</button>
+    </div>
+    <p class="meta no-print">Meno Notes is a diary, not medical advice. Bleeding after 12 months without a period should always be checked by a doctor.</p>
+  </section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="log" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>Check-in</button>
+  <button role="tab" data-view="trends" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Trends</button>
+  <button role="tab" data-view="report" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Report</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Meno Notes core: daily symptom entries, period tracking, summaries for a doctor visit. No DOM. */
+(function (root) {
+  'use strict';
+  // Severity 0 (none) to 3 (severe). Hot flashes are a count per day instead.
+  const SYMPTOMS = [
+    { id: 'sweats', name: 'Night sweats' },
+    { id: 'sleep', name: 'Poor sleep' },
+    { id: 'mood', name: 'Low mood or irritability' },
+    { id: 'anxiety', name: 'Anxiety' },
+    { id: 'fog', name: 'Brain fog' },
+    { id: 'joints', name: 'Joint or muscle aches' },
+    { id: 'headache', name: 'Headache' },
+    { id: 'fatigue', name: 'Fatigue' },
+  ];
+  const BLEEDING = ['none', 'spotting', 'light', 'medium', 'heavy'];
+  const pad = (n) => String(n).padStart(2, '0');
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+  const r1 = (x) => Math.round(x * 10) / 10;
+
+  // entries: { date, flashes, bleeding, s: { id: 0..3 }, note }
+  function summarize(entries, today, days) {
+    const from = addDays(today, -(days - 1));
+    const es = entries.filter((e) => e.date >= from && e.date <= today);
+    const sym = SYMPTOMS.map((x) => {
+      const hits = es.filter((e) => e.s && e.s[x.id] > 0);
+      return { id: x.id, name: x.name, days: hits.length, avg: hits.length ? r1(hits.reduce((a, e) => a + e.s[x.id], 0) / hits.length) : 0, severe: hits.filter((e) => e.s[x.id] >= 3).length };
+    }).sort((a, b) => b.days - a.days || b.avg - a.avg);
+    const fl = es.filter((e) => Number.isFinite(e.flashes));
+    return {
+      days, from, logged: es.length,
+      flashesPerDay: fl.length ? r1(fl.reduce((a, e) => a + e.flashes, 0) / fl.length) : null,
+      flashMax: fl.length ? Math.max(...fl.map((e) => e.flashes)) : null,
+      bleedingDays: es.filter((e) => e.bleeding && e.bleeding !== 'none').length,
+      symptoms: sym,
+    };
+  }
+
+  function lastPeriod(entries) {
+    const b = entries.filter((e) => e.bleeding && e.bleeding !== 'none' && e.bleeding !== 'spotting').map((e) => e.date).sort();
+    return b.length ? b[b.length - 1] : null;
+  }
+
+  // Bleeding episodes: runs of bleeding days with gaps of at most 2 days count as one.
+  function periods(entries) {
+    const ds = entries.filter((e) => e.bleeding && e.bleeding !== 'none' && e.bleeding !== 'spotting').map((e) => e.date).sort();
+    const out = [];
+    ds.forEach((d) => { const last = out[out.length - 1]; if (last && daysBetween(last.end, d) <= 3) last.end = d; else out.push({ start: d, end: d }); });
+    return out;
+  }
+
+  function flashSeries(entries, today, days) {
+    const out = [];
+    for (let i = days - 1; i >= 0; i--) { const d = addDays(today, -i); const e = entries.find((x) => x.date === d); out.push({ date: d, flashes: e && Number.isFinite(e.flashes) ? e.flashes : null }); }
+    return out;
+  }
+
+  function reportText(entries, today, days) {
+    const s = summarize(entries, today, days), lp = lastPeriod(entries), ps = periods(entries);
+    const L = ['Symptom summary, ' + s.from + ' to ' + today + ' (' + s.logged + ' of ' + days + ' days logged)'];
+    if (s.flashesPerDay != null) L.push('Hot flashes: average ' + s.flashesPerDay + ' a day, most in one day ' + s.flashMax);
+    s.symptoms.filter((x) => x.days).forEach((x) => L.push(x.name + ': ' + x.days + ' days, average severity ' + x.avg + ' of 3' + (x.severe ? ', severe on ' + x.severe : '')));
+    L.push('Last period started: ' + (ps.length ? ps[ps.length - 1].start : 'not logged') + (lp ? ' (' + daysBetween(lp, today) + ' days since last bleeding)' : ''));
+    if (ps.length > 1) L.push('Recent cycle lengths: ' + ps.slice(-4).map((p, i, a) => (i ? daysBetween(a[i - 1].start, p.start) : null)).filter((x) => x != null).join(', ') + ' days');
+    return L.join('\n');
+  }
+
+  const api = { SYMPTOMS, BLEEDING, ymd, addDays, daysBetween, summarize, lastPeriod, periods, flashSeries, reportText };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MenoCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Meno Notes UI. Depends on window.MenoCore. Every change saves immediately. */
+(function () {
+  'use strict';
+  const C = window.MenoCore;
+  const KEY = 'menonotes.v1';
+  const $ = (id) => document.getElementById(id);
+  let entries = [];
+  try { const s = localStorage.getItem(KEY); if (s) entries = JSON.parse(s); } catch (e) { /* memory only */ }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) { toast('Could not save on this device.'); } }
+  let tt;
+  function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2200); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const today = () => C.ymd(new Date());
+  const LEVELS = ['None', 'Mild', 'Moderate', 'Severe'];
+  let day = today();
+  $('day').value = day; $('day').max = day;
+  function entry(create) {
+    let e = entries.find((x) => x.date === day);
+    if (!e && create) { e = { date: day, flashes: 0, bleeding: 'none', s: {}, note: '' }; entries.push(e); }
+    return e;
+  }
+
+  const TITLES = { log: 'Check-in', trends: 'Trends', report: 'Report' };
+  let current = 'log';
+  function show(v) {
+    current = v; Object.keys(TITLES).forEach((k) => { $('view-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('title').textContent = TITLES[v]; $('day').hidden = v !== 'log'; render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+  $('day').addEventListener('change', () => { day = $('day').value || today(); render(); });
+
+  // ---------- check-in ----------
+  function renderLog() {
+    const e = entry(false) || { flashes: 0, bleeding: 'none', s: {}, note: '' };
+    $('fl').textContent = e.flashes || 0;
+    $('fl').nextElementSibling.textContent = day === today() ? 'today' : 'on this day';
+    $('bleed').innerHTML = C.BLEEDING.map((b) => '<button data-b="' + b + '" aria-pressed="' + (e.bleeding === b) + '">' + b.charAt(0).toUpperCase() + b.slice(1) + '</button>').join('');
+    $('syms').innerHTML = C.SYMPTOMS.map((x) => '<div class="sym"><div class="name">' + esc(x.name) + '</div><div class="seg" data-s="' + x.id + '">' +
+      LEVELS.map((l, i) => '<button data-v="' + i + '" aria-pressed="' + ((e.s[x.id] || 0) === i) + '">' + l + '</button>').join('') + '</div></div>').join('');
+    if (document.activeElement !== $('note')) $('note').value = e.note || '';
+  }
+  function bump(n) { const e = entry(true); e.flashes = Math.max(0, (e.flashes || 0) + n); persist(); renderLog(); }
+  $('fl-plus').addEventListener('click', () => bump(1));
+  $('fl-minus').addEventListener('click', () => bump(-1));
+  $('bleed').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; entry(true).bleeding = b.dataset.b; persist(); renderLog(); });
+  $('syms').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const e = entry(true), id = b.parentElement.dataset.s, v = +b.dataset.v;
+    if (v) e.s[id] = v; else delete e.s[id];
+    persist(); renderLog(); if (v) toast(C.SYMPTOMS.find((x) => x.id === id).name + ': ' + LEVELS[v].toLowerCase());
+  });
+  $('note').addEventListener('input', () => { entry(true).note = $('note').value; persist(); });
+
+  // ---------- trends ----------
+  function renderTrends() {
+    const t = today(), series = C.flashSeries(entries, t, 30), max = Math.max(4, ...series.map((x) => x.flashes || 0));
+    $('fbars').innerHTML = series.map((x) => '<i class="' + (x.flashes == null ? 'none' : '') + '" style="height:' + (x.flashes ? x.flashes / max * 100 : 2) + '%" title="' + x.date + ': ' + (x.flashes == null ? 'not logged' : x.flashes) + '"></i>').join('');
+    const [y, m, d] = series[0].date.split('-').map(Number);
+    $('ax0').textContent = new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const s = C.summarize(entries, t, 30);
+    $('fl-avg').textContent = s.flashesPerDay != null ? 'average ' + s.flashesPerDay + ' a day' : '';
+    const syms = s.symptoms.filter((x) => x.days);
+    $('hbars').innerHTML = syms.length ? syms.map((x) => '<div class="hbar"><div class="lab"><span>' + esc(x.name) + '</span><span class="meta">' + x.days + ' days · avg ' + LEVELS[Math.round(x.avg)].toLowerCase() + '</span></div><div class="track"><i style="width:' + (x.days / 30 * 100) + '%"></i></div></div>').join('') : '<p class="empty">No symptoms logged in the last 30 days.</p>';
+  }
+
+  // ---------- report ----------
+  let range = 30;
+  $('range').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; range = +b.dataset.d; document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderReport(); });
+  function renderReport() { $('report').textContent = entries.length ? C.reportText(entries, today(), range) : 'Nothing logged yet. Do a check-in first.'; }
+  $('share').addEventListener('click', async () => {
+    const text = $('report').textContent;
+    try { if (navigator.share) { await navigator.share({ title: 'Symptom summary', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { toast('Sharing is not available here.'); }
+  });
+  $('print').addEventListener('click', () => window.print());
+  $('demo').addEventListener('click', () => {
+    const t = today(); entries = [];
+    for (let i = 89; i >= 0; i--) {
+      const d = C.addDays(t, -i), k = (i * 13) % 7;
+      if (k === 6) continue;
+      const s = {};
+      if (k % 2 === 0) s.sweats = 1 + (k % 3);
+      if (k !== 3) s.sleep = 1 + (i % 3);
+      if (k === 1 || k === 4) s.mood = 1 + (k % 2);
+      if (k === 2) s.fog = 1;
+      if (i % 9 === 0) s.joints = 2;
+      const bleeding = (i >= 62 && i <= 65) ? 'medium' : (i >= 20 && i <= 22) ? 'light' : 'none';
+      entries.push({ date: d, flashes: 2 + ((i * 7) % 6), bleeding, s, note: '' });
+    }
+    persist(); toast('Sample data loaded (made-up entries).'); show('trends');
+  });
+  $('reset').addEventListener('click', () => {
+    const b = $('reset');
+    if (b.dataset.armed) { entries = []; persist(); delete b.dataset.armed; b.textContent = 'Erase everything'; toast('Erased'); render(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase everything'; }, 4000);
+  });
+
+  function render() { ({ log: renderLog, trends: renderTrends, report: renderReport })[current](); }
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
